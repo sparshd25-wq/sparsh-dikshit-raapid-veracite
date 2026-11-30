@@ -5,15 +5,15 @@ Grounded question answering over clinical notes and payer policies, built for RA
 
 Sparsh Dikshit, IIT Kanpur
 
-![Ask page](docs/img/ask.png)
+![Ask page](docs/screenshots/ask.png)
 
 | Answer with highlighted citations | Search documents |
 |---|---|
-| ![Ask result](docs/img/ask-result.png) | ![Search](docs/img/search.png) |
+| ![Ask result](docs/screenshots/ask-result.png) | ![Search](docs/screenshots/search.png) |
 
 | Documents | Review log | API |
 |---|---|---|
-| ![Documents](docs/img/documents.png) | ![Review log](docs/img/review-log.png) | ![API](docs/img/api.png) |
+| ![Documents](docs/screenshots/documents.png) | ![Review log](docs/screenshots/review-log.png) | ![API](docs/screenshots/api.png) |
 
 Deliverables: [architecture note (2 pages)](docs/ARCHITECTURE_NOTE.pdf) · [walkthrough video](VIDEO_URL) ·
 [evaluation reports](reports/) · [design decisions](docs/DESIGN.md)
