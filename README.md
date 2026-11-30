@@ -69,6 +69,8 @@ pip install -r requirements.lock
 
 ### 3. Add a model key (optional)
 
+Get a Gemini API key at [Google AI Studio](https://aistudio.google.com/apikey): sign in with your Google account, create a key, then copy it into the `GEMINI_API_KEY` field in your project’s `.env` file. Never commit `.env` to GitHub or share it publicly.
+
 Copy `.env.example` to `.env`, then replace the placeholder with your own Gemini key:
 
 ```powershell
