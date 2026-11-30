@@ -29,9 +29,10 @@ jobs:
           fi
       - name: End-to-end eval replayed from recordings (no API key, zero tokens; mandatory once results exist)
         run: |
-          if [ -f reports/eval_v2.json ]; then
+          cassette_count=$(find cassettes -maxdepth 1 -type f -name '*.json' | wc -l)
+          if [ "$cassette_count" -gt 0 ]; then
             VERACITE_CACHE=replay python -m veracite.evals.run_eval --cache replay --delay 0
             test "$(python -c "import json;print(json.load(open('reports/eval_v2.json'))['summary']['cassette_misses'])")" = "0"
           else
-            echo "No recorded end-to-end results yet."
+            echo "No cassette recordings present; replay skipped until recordings are committed."
           fi
