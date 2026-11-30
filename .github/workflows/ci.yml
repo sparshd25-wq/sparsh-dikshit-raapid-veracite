@@ -1,0 +1,37 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.lock
+      - name: Unit and failure-path tests (offline, scripted model)
+        run: pytest -q
+      - name: Offline evaluations (deterministic)
+        run: |
+          python -m veracite.evals.verifier_stress
+          python -m veracite.evals.claim_support
+          python -m veracite.evals.gate_eval
+          python -m veracite.evals.scope_eval
+          python -m veracite.evals.retrieval_ablation
+          python -m veracite.evals.injection_eval
+      - name: Documentation links resolve
+        run: python scripts/check_links.py
+      - name: Recorded results are not stale
+        run: |
+          if [ -f reports/eval_v2.json ]; then
+            newest_src=$(git log -1 --format=%ct -- prompts corpus veracite/pipeline.py veracite/verifier.py veracite/schema.py)
+            report=$(git log -1 --format=%ct -- reports/eval_v2.json)
+            if [ "$report" -lt "$newest_src" ]; then echo "reports/eval_v2.json is older than prompts/corpus/pipeline; re-record with 'make eval'"; exit 1; fi
+          fi
+      - name: End-to-end eval replayed from recordings (no API key, zero tokens; mandatory once results exist)
+        run: |
+          if [ -f reports/eval_v2.json ]; then
+            VERACITE_CACHE=replay python -m veracite.evals.run_eval --cache replay --delay 0
+            test "$(python -c "import json;print(json.load(open('reports/eval_v2.json'))['summary']['cassette_misses'])")" = "0"
+          else
+            echo "No recorded end-to-end results yet."
+          fi

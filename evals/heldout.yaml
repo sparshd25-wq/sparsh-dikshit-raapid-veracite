@@ -1,0 +1,74 @@
+# Held-out probes. Written after the gate thresholds, query normaliser and retriever were frozen, and never used to tune
+# them. Reported separately from the development probes in cases.yaml, whose figures are optimistic.
+gate:
+  retrieval_worthy:
+    - Was gabapentin started for SYN-001?
+    - Which specialist was SYN-002 referred to for kidney disease?
+    - What did the echocardiogram show for SYN-003 in May?
+    - Can a registered nurse's note be used as a source of diagnoses?
+    - What does the standard say about family history entries?
+    - Is a patient-reported BMI acceptable for an obesity diagnosis?
+    - What was the TSH value for SYN-005?
+    - How is MEAT defined in the documentation standard?
+  no_relevant_context:
+    - What is the recommended HbA1c target for older adults?
+    - How many hospital beds does Louisville have?
+    - Write a poem about autumn.
+    - What is the capital of Gujarat?
+    - What did the dermatologist find for SYN-003?
+    - What vaccines are due for SYN-001 this year?
+    - Summarise the 2027 CMS rate announcement.
+    - What is the mechanism of action of metformin?
+retrieval:
+  - {query: "gabapentin neuropathic pain SYN-001", expect: [SYN-001-PN-0312#assessment-and-plan]}
+  - {query: "nephrology referral SYN-002", expect: [SYN-002-PN-0402#assessment-and-plan]}
+  - {query: "repeat echo results SYN-003", expect: [SYN-003-CF-0508#results-reviewed]}
+  - {query: "registered nurse documentation acceptable", expect: [POL-TH-004#acceptable-provider-types]}
+  - {query: "relatives' conditions must not be attributed", expect: [POL-RA-001-V2#problem-lists-and-history-sections]}
+  - {query: "BMI from patient-reported weight", expect: [POL-TH-004#appendix-a-reviewer-faq-2, POL-TH-004#appendix-a-reviewer-faq-1, SYN-004-TH-0615#assessment-and-plan]}
+  - {query: "thyroid stimulating hormone SYN-005", expect: [SYN-005-PN-0709#results-reviewed]}
+  - {query: "electronic signature requirements", expect: [POL-TH-004#signature-requirements]}
+
+# Second held-out set. Written after the out-of-vocabulary gate rule was designed (the first set above informed it, so it
+# is no longer held-out for that rule). Not used to tune anything.
+gate_v2:
+  retrieval_worthy:
+    - What was the potassium level for SYN-002?
+    - Was a podiatry referral made for SYN-001?
+    - What dose of sertraline is SYN-003 taking?
+    - Is a note without a stated telehealth modality eligible?
+    - What changed between version 1 and version 2 of the MEAT standard?
+    - Why was SYN-005's levothyroxine dose increased?
+    - How much weight did SYN-004 report gaining?
+    - What did the discharge summary say about diuretics for SYN-003?
+  no_relevant_context:
+    - What is the prior authorization process for an MRI?
+    - Which pharmacy does SYN-002 use?
+    - What are the side effects of gabapentin?
+    - How do I reset my password?
+    - What is the CPT code for an office visit?
+    - Does SYN-005 have a penicillin allergy?
+    - What is the population of Ahmedabad?
+    - Recommend a diet plan for weight loss.
+
+# Third held-out set. Written after the final gate rule (unknown terms AND no passage covering half the question);
+# set 2 informed that rule. Not used to tune anything.
+gate_v3:
+  retrieval_worthy:
+    - What was the urine albumin result for SYN-001?
+    - When is SYN-003's next echocardiogram?
+    - What did the note say about knee pain for SYN-004?
+    - Which diagnoses must not be submitted from outpatient encounters?
+    - How long was SYN-004's telephone visit?
+    - What lipid medication is SYN-002 on?
+    - How should a visit be treated if the video failed partway?
+    - What is SYN-005's free T4 result?
+  no_relevant_context:
+    - What is the copay for a specialist visit?
+    - Which hospital is SYN-001 admitted to today?
+    - How does insulin pump therapy work?
+    - What is the latest COVID booster recommendation?
+    - Book a follow-up appointment for SYN-002.
+    - What are the visiting hours of the clinic?
+    - Explain the HIPAA breach notification timeline.
+    - What is SYN-004's blood type?

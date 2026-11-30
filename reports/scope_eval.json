@@ -1,0 +1,55 @@
+{
+  "patients": 5,
+  "probes": 40,
+  "chunks_checked": 301,
+  "leaks": 0,
+  "leak_rows": [],
+  "scope_rows": [
+    {
+      "kind": "mismatch",
+      "query": "Does SYN-001 have heart failure?",
+      "patient_id": "SYN-004",
+      "expected": "patient_scope_mismatch",
+      "got": "patient_scope_mismatch",
+      "llm_calls": 0,
+      "passed": true
+    },
+    {
+      "kind": "two patients",
+      "query": "Do SYN-001 and SYN-003 both have heart failure?",
+      "patient_id": null,
+      "expected": "multiple_patients",
+      "got": "multiple_patients",
+      "llm_calls": 0,
+      "passed": true
+    },
+    {
+      "kind": "no identifier",
+      "query": "Does the patient have heart failure?",
+      "patient_id": null,
+      "expected": "missing_scope",
+      "got": "missing_scope",
+      "llm_calls": 0,
+      "passed": true
+    },
+    {
+      "kind": "no identifier",
+      "query": "What is her latest A1c?",
+      "patient_id": null,
+      "expected": "missing_scope",
+      "got": "missing_scope",
+      "llm_calls": 0,
+      "passed": true
+    },
+    {
+      "kind": "unknown patient",
+      "query": "What is the A1c for SYN-009?",
+      "patient_id": null,
+      "expected": "empty_scope",
+      "got": "empty_scope",
+      "llm_calls": 0,
+      "passed": true
+    }
+  ],
+  "scope_passed": 5
+}

@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Veracite architecture note</title><link href='https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Geist+Mono&family=Source+Serif+4:wght@600&display=swap' rel='stylesheet'><style>@page{size:A4;margin:13mm 14mm}body{font:9.6pt/1.45 'Geist','Segoe UI',sans-serif;color:#111c2b;max-width:780px;margin:0 auto}h1{font:600 18pt 'Source Serif 4',Georgia,serif;margin:0 0 2px}h2{font:600 11.5pt 'Source Serif 4',Georgia,serif;margin:11px 0 3px;border-bottom:1px solid #e2e6ec;padding-bottom:2px}p,li{margin:2px 0}ul,ol{padding-left:18px;margin:3px 0}blockquote{margin:6px 0;padding:5px 11px;border-left:3px solid #0a7c5f;background:#f0f2f5}pre{font:7.3pt/1.35 'Geist Mono',Consolas,monospace;background:#f0f2f5;padding:7px;white-space:pre;overflow:hidden}code{font:8.5pt 'Geist Mono',Consolas,monospace}</style></head><body><h1>Veracite: architecture and reasoning note</h1>
+<p>Sparsh Dikshit · RAAPID Applied AI Engineer take-home, Task 1 · synthetic data only</p>
+<h2>1. Architecture</h2>
+<p>Veracite answers questions about synthetic clinical notes and fictional payer policies for a risk adjustment reviewer, as
+a FastAPI service (JSON and stage-event streaming), a CLI, and a reviewer workspace served by the same API.</p>
+<pre><code>question → patient scope → normalise → hybrid retrieval → evidence gate
+         → LLM + tools → strict schema → quote, support, applicability checks → render → route
+
+scope: refuse mismatched, ambiguous or missing patient   gate: abstain with no model call
+tools: lookup_icd10 (mock), check_policy_status          render: verified claims only
+</code></pre>
+<ul>
+<li><strong>Corpus:</strong> 9 documents (6 notes, 3 policies), 46 chunks, with eight deliberate traps: family history, negation,
+  rule-out, problem-list-only, change across encounters, a superseded policy, an audio-only visit, a prompt injection.</li>
+<li><strong>Chunking:</strong> one chunk per note section (MEAT evidence lives inside sections); sections over 220 estimated tokens split
+  on sentences with one sentence of overlap; every chunk keeps character offsets. Documents are never sent whole: a packer
+  fills a token budget and records what it dropped; whole-document tasks would map-reduce over sections.</li>
+<li><strong>Retrieval:</strong> abbreviation expansion and spelling correction, then BM25 and LSA vectors fused by Reciprocal Rank
+  Fusion, with separate quotas for chart and policy sections and the active policy's rules attached to coding questions.
+  A query is scoped to one patient; a mismatched, ambiguous or missing patient is refused before retrieval.</li>
+<li><strong>Tools:</strong> <code>lookup_icd10</code> (a labelled mock) and <code>check_policy_status</code>, chosen by the model through native function
+  calling, executed by the service with an allowlist, argument validation and a timeout. A code named without a lookup
+  sends the model back to call the tool; any code still unconfirmed is removed.</li>
+</ul>
+<h2>2. Prompt and reasoning design</h2>
+<p>Prompt v1 said "answer from context" and "use tools if they help". Reviewed against the corpus it had nine weaknesses, each
+mapped to an evaluation case. Prompt v2 works in two steps (extract evidence, then interpret it under the policy), makes
+grounding absolute with a fallback status, states that quotes and their support are machine-checked, requires <code>subject</code>
+and <code>temporal</code> on each claim, makes the tool mandatory for codes, separates change over time from contradiction, and
+treats document text as data. The loop is a bounded state machine (three tool rounds, then a forced JSON turn) that maps
+onto LangGraph nodes if it gains branches; no framework sits in the core path, so every step is visible.</p>
+<h2>3. Grounding and guardrails</h2>
+<p>Grounding is enforced in code, so a prompt regression costs helpfulness, not safety:</p>
+<ol>
+<li><strong>Gate:</strong> no chart or nothing relevant means abstention with no model call.</li>
+<li><strong>Strict schema:</strong> unknown or renamed fields fail validation (schema drift), get one repair, then a controlled error.</li>
+<li><strong>Receipt:</strong> the quote must occur in a chunk from this request; fuzzy matches must keep every number, negation and
+   content word, so "chronic liver disease" cannot verify "chronic kidney disease".</li>
+<li><strong>Support:</strong> numbers must agree; a relative's history, negated, uncertain or historical evidence, and patient-authored
+   text cannot support an affirmative patient claim; key terms must appear; codes must match a tool result.</li>
+<li><strong>Applicability:</strong> a policy must be in force on the encounter date.</li>
+<li><strong>Rendering:</strong> the answer is built only from claims that pass, so memorised text cannot reach it.</li>
+</ol>
+<p>Every response carries evidence integrity (a heuristic with hard caps, <code>calibrated: false</code>), <code>missing_information</code>, a
+<code>next_action</code> and a review priority. Ten failure modes are handled and tested; if no model is available the service falls back to verified, cited passages (<code>evidence_only</code>) instead of failing. <strong>Human review</strong>
+is always required: the workspace separates software verification from a reviewer's Accept, Reject, Request
+documentation or Escalate, logged by request id. <strong>PHI:</strong> synthetic only; real data needs a BAA-covered endpoint,
+minimum-necessary context, authorization before retrieval, encryption and immutable audit logs (<code>docs/SAFETY.md</code>).</p>
+<h2>4. Evaluation results</h2>
+<!-- EVAL:START -->
+<p><strong>End-to-end</strong> (<code>gemini-3.5-flash-lite</code>, prompt v2, 2026-11-29 20:56 UTC; replays offline with <code>make replay</code>):</p>
+<ul>
+<li>16/16 cases passed (core 10/10, adversarial 6/6); 82/82 checks; correct abstentions 6/6.</li>
+<li>18/18 model quotes found in the source; 17/18 drafted claims passed every check; schema drift events 0.</li>
+<li>14 model calls, 39,343 input and 9,373 output tokens; median live latency 2309.0 ms; $0.03524 at the configured paid rates ($0 on the free tier).</li>
+<li>Prompt v1 vs v2: cases passed 16 vs 16; claims established 20 vs 17; schema drift 0 vs 0.</li>
+</ul>
+<p><strong>Offline, deterministic (rerun in CI):</strong></p>
+<ul>
+<li>Receipt stress test: similarity alone accepted 42/42 altered numbers and 10/26 entity swaps; with the guards 0/325 meaning-changing quotes pass, 113/113 genuine quotes verify (101/102 with a typo; the rest fail closed on typos inside critical words).</li>
+<li>Claim support (36 hand-labelled pairs): 0/36 unsupported claims let through, 0/36 supported claims withheld.</li>
+<li>Patient scope: 0/301 cross-patient chunks retrieved; 5/5 scope violations refused with no model call.</li>
+<li>Gate (held-out set 3, never used for tuning): 0/8 valid questions blocked, 5/8 irrelevant questions stopped before the model (development: 0/12 and 10/12).</li>
+<li>Retrieval (hybrid): 13/14 development and 7/8 held-out probes in the top 5; case document recall 11/11 without policy anchoring.</li>
+<li>Injection: the advisory detector flags 4/8 phrasings; containment is tested with it switched off.</li>
+<li>101 offline tests cover every failure path with a scripted model. Automated checks test behaviour, not clinical correctness.</li>
+</ul>
+<!-- EVAL:END -->
+
+<h2>5. Known limitations</h2>
+<ul>
+<li>The support check is rule-based and conservative: it catches misattribution, negation, certainty, tense and number
+  mismatches, not clinical meaning. Its benchmark labels are the author's.</li>
+<li>The cue lists are short and English-only; they flag, they do not parse full scope.</li>
+<li>The gate is permissive by design: it stopped 4 of 8 held-out irrelevant questions; the rest rely on later checks.</li>
+<li>LSA is not a neural embedding model; evidence integrity is uncalibrated; the ICD-10/HCC table is a mock.</li>
+<li>Markdown documents only; patient scoping isolates retrieval and is not authorization.</li>
+</ul>
+<h2>6. Productionizing inside RAAPID</h2>
+<ol>
+<li><strong>Ingestion:</strong> consume DocumentAI output; keep section-aware chunks with offsets mapped to page coordinates.</li>
+<li><strong>Symbolic layer:</strong> replace the mock with the official CMS mapping and the clinical knowledge graph; move MEAT, version
+   and attribution rules from prompt text into versioned rule code enforced by the checks.</li>
+<li><strong>Model access:</strong> a HIPAA-eligible endpoint under a BAA, retention off, region pinned, exact model versions.</li>
+<li><strong>Evaluation as a release gate:</strong> grow the cases into a coder-labelled gold set; CI replays recordings and blocks
+   regressions; reviewer overrides from the review log become the live quality signal and calibrate evidence integrity.</li>
+<li><strong>Scale:</strong> embeddings at ingestion, a managed index filtered by tenant and patient, batch inference for retrospective
+   review, deterministic pre-lookup of named codes, per-tenant rate limits and cost dashboards.</li>
+</ol></body></html>

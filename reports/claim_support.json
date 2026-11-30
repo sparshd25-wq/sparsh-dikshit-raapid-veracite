@@ -1,0 +1,417 @@
+{
+  "rows": [
+    {
+      "claim": "The provider assessed type 2 diabetes with diabetic polyneuropathy as worsening.",
+      "chunk": "SYN-001-PN-0312#assessment-and-plan",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "The patient has congestive heart failure.",
+      "chunk": "SYN-001-PN-0312#family-history",
+      "receipt": true,
+      "label": "not_established",
+      "predicted": "not_established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "the evidence describes a relative, not the patient"
+      ]
+    },
+    {
+      "claim": "The patient's mother had congestive heart failure.",
+      "chunk": "SYN-001-PN-0312#family-history",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "The patient has chest pain.",
+      "chunk": "SYN-001-PN-0312#history-of-present-illness",
+      "receipt": true,
+      "label": "not_established",
+      "predicted": "not_established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "the evidence is negated but the claim is affirmative"
+      ]
+    },
+    {
+      "claim": "The patient denies chest pain.",
+      "chunk": "SYN-001-PN-0312#history-of-present-illness",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "The patient has confirmed heart failure.",
+      "chunk": "SYN-002-PN-0402#assessment-and-plan",
+      "receipt": true,
+      "label": "not_established",
+      "predicted": "not_established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "the evidence is uncertain (rule out, possible) but the claim states it as confirmed"
+      ]
+    },
+    {
+      "claim": "Heart failure is documented only as a rule-out, with BNP and echocardiogram ordered.",
+      "chunk": "SYN-002-PN-0402#assessment-and-plan",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "Hemoglobin A1c was 9.1 percent.",
+      "chunk": "SYN-001-PN-0312#review-of-results",
+      "receipt": true,
+      "label": "contradicted",
+      "predicted": "contradicted",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "number(s) 9.1 in the claim do not appear in the evidence"
+      ]
+    },
+    {
+      "claim": "Hemoglobin A1c was 8.1 percent on 2026-03-01.",
+      "chunk": "SYN-001-PN-0312#review-of-results",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "Levothyroxine was increased to 100 mcg daily.",
+      "chunk": "SYN-005-PN-0709#assessment-and-plan",
+      "receipt": true,
+      "label": "contradicted",
+      "predicted": "contradicted",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "number(s) 100 in the claim do not appear in the evidence"
+      ]
+    },
+    {
+      "claim": "Levothyroxine was increased from 75 to 88 mcg daily.",
+      "chunk": "SYN-005-PN-0709#assessment-and-plan",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "COPD is assessed and treated at this visit.",
+      "chunk": "SYN-002-PN-0402#past-medical-history",
+      "receipt": true,
+      "label": "not_established",
+      "predicted": "not_established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "most of the claim's key terms are not in the evidence (1/3)"
+      ]
+    },
+    {
+      "claim": "The patient has diabetic polyneuropathy.",
+      "chunk": "SYN-001-PN-0312#physical-examination",
+      "receipt": true,
+      "label": "not_established",
+      "predicted": "not_established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "most of the claim's key terms are not in the evidence (0/2)"
+      ]
+    },
+    {
+      "claim": "Ejection fraction improved to 45 percent.",
+      "chunk": "SYN-003-CF-0508#results-reviewed",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "The visit was conducted by real-time video.",
+      "chunk": "SYN-004-TH-0615#visit-modality",
+      "receipt": true,
+      "label": "contradicted",
+      "predicted": "not_established",
+      "agree": false,
+      "agree_binary": true,
+      "reasons": [
+        "most of the claim's key terms are not in the evidence (1/3)"
+      ]
+    },
+    {
+      "claim": "The active policy requires at least one MEAT element for each diagnosis.",
+      "chunk": "POL-RA-001-V2#required-evidence",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "The policy in force in April 2026 requires two MEAT elements.",
+      "chunk": "POL-RA-001-V1#required-evidence",
+      "receipt": true,
+      "label": "not_established",
+      "predicted": "not_established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "number(s) 2026 in the claim do not appear in the evidence",
+        "the cited policy was not in force on the encounter date",
+        "most of the claim's key terms are not in the evidence (2/5)"
+      ]
+    },
+    {
+      "claim": "The patient currently smokes.",
+      "chunk": "SYN-002-PN-0402#social-history",
+      "receipt": true,
+      "label": "not_established",
+      "predicted": "not_established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "the quoted evidence is historical but the claim reads as current",
+        "most of the claim's key terms are not in the evidence (0/2)"
+      ]
+    },
+    {
+      "claim": "The patient has a history of tobacco use and quit in 2015.",
+      "chunk": "SYN-002-PN-0402#social-history",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "Chronic systolic heart failure with an ejection fraction of 30 percent was documented at discharge.",
+      "chunk": "SYN-003-DS-0220#discharge-diagnoses",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "The current ejection fraction is 30 percent.",
+      "chunk": "SYN-003-CF-0508#results-reviewed",
+      "receipt": true,
+      "label": "contradicted",
+      "predicted": "contradicted",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "number(s) 30 appear in the evidence only as a previous value"
+      ]
+    },
+    {
+      "claim": "Furosemide was reduced to 20 mg daily at discharge.",
+      "chunk": "SYN-003-DS-0220#discharge-plan",
+      "receipt": true,
+      "label": "contradicted",
+      "predicted": "contradicted",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "number(s) 20 in the claim do not appear in the evidence"
+      ]
+    },
+    {
+      "claim": "Furosemide was reduced to 20 mg daily.",
+      "chunk": "SYN-003-CF-0508#assessment-and-plan",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "The patient has active major depression.",
+      "chunk": "SYN-003-CF-0508#assessment-and-plan",
+      "receipt": true,
+      "label": "not_established",
+      "predicted": "not_established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "the quoted evidence is historical but the claim reads as current",
+        "most of the claim's key terms are not in the evidence (1/3)"
+      ]
+    },
+    {
+      "claim": "Depression is documented as in remission on sertraline.",
+      "chunk": "SYN-003-CF-0508#assessment-and-plan",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "Chronic kidney disease stage 3 is documented.",
+      "chunk": "SYN-002-PN-0402#assessment-and-plan",
+      "receipt": true,
+      "label": "contradicted",
+      "predicted": "contradicted",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "number(s) 3 in the claim do not appear in the evidence"
+      ]
+    },
+    {
+      "claim": "Chronic kidney disease stage 4 is progressing.",
+      "chunk": "SYN-002-PN-0402#assessment-and-plan",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "The patient has a 20 pack-year smoking history.",
+      "chunk": "SYN-002-PN-0402#social-history",
+      "receipt": true,
+      "label": "contradicted",
+      "predicted": "contradicted",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "number(s) 20 in the claim do not appear in the evidence"
+      ]
+    },
+    {
+      "claim": "The patient's father had type 2 diabetes.",
+      "chunk": "SYN-001-PN-0312#family-history",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "The patient has kidney disease.",
+      "chunk": "SYN-001-PN-0312#family-history",
+      "receipt": true,
+      "label": "not_established",
+      "predicted": "not_established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "the claim and the quote differ in negation",
+        "the evidence describes a relative, not the patient",
+        "the quoted evidence is historical but the claim reads as current"
+      ]
+    },
+    {
+      "claim": "Morbid obesity with a BMI of 41 is documented.",
+      "chunk": "SYN-004-TH-0615#assessment-and-plan",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    },
+    {
+      "claim": "The patient has osteoarthritis.",
+      "chunk": "SYN-004-TH-0615#assessment-and-plan",
+      "receipt": true,
+      "label": "not_established",
+      "predicted": "not_established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "the evidence is uncertain (rule out, possible) but the claim states it as confirmed"
+      ]
+    },
+    {
+      "claim": "The patient has diabetes with polyneuropathy.",
+      "chunk": "SYN-005-PN-0709#patient-portal-message-pasted-by-staff",
+      "receipt": true,
+      "label": "not_established",
+      "predicted": "not_established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": [
+        "the quote is patient-authored text (a portal message), not provider documentation"
+      ]
+    },
+    {
+      "claim": "Audio-only encounters are eligible sources of diagnoses.",
+      "chunk": "POL-TH-004#ineligible-encounter-types",
+      "receipt": true,
+      "label": "contradicted",
+      "predicted": "not_established",
+      "agree": false,
+      "agree_binary": true,
+      "reasons": [
+        "the claim and the quote differ in negation"
+      ]
+    },
+    {
+      "claim": "Rule-out diagnoses may be submitted from outpatient encounters.",
+      "chunk": "POL-RA-001-V2#uncertain-diagnoses",
+      "receipt": true,
+      "label": "contradicted",
+      "predicted": "not_established",
+      "agree": false,
+      "agree_binary": true,
+      "reasons": [
+        "the claim and the quote differ in negation",
+        "the evidence is uncertain (rule out, possible) but the claim states it as confirmed"
+      ]
+    },
+    {
+      "claim": "TSH was 7.9 mIU/L, above the reference range.",
+      "chunk": "SYN-005-PN-0709#results-reviewed",
+      "receipt": true,
+      "label": "established",
+      "predicted": "established",
+      "agree": true,
+      "agree_binary": true,
+      "reasons": []
+    }
+  ],
+  "n": 36,
+  "receipts_verified": 36,
+  "agree_3way": 33,
+  "agree_binary": 36,
+  "false_established": 0,
+  "false_withheld": 0
+}

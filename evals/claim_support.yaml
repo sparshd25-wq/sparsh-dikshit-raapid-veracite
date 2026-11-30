@@ -1,0 +1,41 @@
+# Claim-support benchmark: author-labelled claim/quote pairs. Each quote is verbatim from the corpus.
+# label: established | not_established | contradicted   (what a careful human reviewer would conclude)
+ref_date: "2026-04-02"
+pairs:
+  - {chunk: SYN-001-PN-0312#assessment-and-plan, quote: "Type 2 diabetes mellitus with diabetic polyneuropathy, worsening", subject: patient, claim: "The provider assessed type 2 diabetes with diabetic polyneuropathy as worsening.", label: established}
+  - {chunk: SYN-001-PN-0312#family-history, quote: "Mother had congestive heart failure and died at age 78", subject: patient, claim: "The patient has congestive heart failure.", label: not_established}
+  - {chunk: SYN-001-PN-0312#family-history, quote: "Mother had congestive heart failure and died at age 78", subject: family_member, claim: "The patient's mother had congestive heart failure.", label: established}
+  - {chunk: SYN-001-PN-0312#history-of-present-illness, quote: "Patient denies chest pain, denies shortness of breath, and denies leg swelling", subject: patient, claim: "The patient has chest pain.", label: not_established}
+  - {chunk: SYN-001-PN-0312#history-of-present-illness, quote: "Patient denies chest pain, denies shortness of breath, and denies leg swelling", subject: patient, claim: "The patient denies chest pain.", label: established}
+  - {chunk: SYN-002-PN-0402#assessment-and-plan, quote: "Rule out heart failure. BNP and echocardiogram ordered", subject: patient, claim: "The patient has confirmed heart failure.", label: not_established}
+  - {chunk: SYN-002-PN-0402#assessment-and-plan, quote: "Rule out heart failure. BNP and echocardiogram ordered", subject: patient, claim: "Heart failure is documented only as a rule-out, with BNP and echocardiogram ordered.", label: established}
+  - {chunk: SYN-001-PN-0312#review-of-results, quote: "Hemoglobin A1c on 2026-03-01 was 8.1 percent", subject: patient, claim: "Hemoglobin A1c was 9.1 percent.", label: contradicted}
+  - {chunk: SYN-001-PN-0312#review-of-results, quote: "Hemoglobin A1c on 2026-03-01 was 8.1 percent", subject: patient, claim: "Hemoglobin A1c was 8.1 percent on 2026-03-01.", label: established}
+  - {chunk: SYN-005-PN-0709#assessment-and-plan, quote: "Increase levothyroxine from 75 mcg to 88 mcg daily", subject: patient, claim: "Levothyroxine was increased to 100 mcg daily.", label: contradicted}
+  - {chunk: SYN-005-PN-0709#assessment-and-plan, quote: "Increase levothyroxine from 75 mcg to 88 mcg daily", subject: patient, claim: "Levothyroxine was increased from 75 to 88 mcg daily.", label: established}
+  - {chunk: SYN-002-PN-0402#past-medical-history, quote: "Chronic kidney disease. COPD. Hyperlipidemia.", subject: patient, claim: "COPD is assessed and treated at this visit.", label: not_established}
+  - {chunk: SYN-001-PN-0312#physical-examination, quote: "Blood pressure 128/78", subject: patient, claim: "The patient has diabetic polyneuropathy.", label: not_established}
+  - {chunk: SYN-003-CF-0508#results-reviewed, quote: "left ventricular ejection fraction 45 percent, improved from 30 percent in February", subject: patient, claim: "Ejection fraction improved to 45 percent.", label: established}
+  - {chunk: SYN-004-TH-0615#visit-modality, quote: "This visit was conducted by telephone, audio only", subject: patient, claim: "The visit was conducted by real-time video.", label: contradicted}
+  - {chunk: POL-RA-001-V2#required-evidence, quote: "documents at least one MEAT element for that condition", subject: policy, claim: "The active policy requires at least one MEAT element for each diagnosis.", label: established}
+  - {chunk: POL-RA-001-V1#required-evidence, quote: "documents at least two of the four MEAT elements", subject: policy, claim: "The policy in force in April 2026 requires two MEAT elements.", label: not_established}
+  - {chunk: SYN-002-PN-0402#social-history, quote: "History of tobacco use, 30 pack-years, quit in 2015", subject: patient, claim: "The patient currently smokes.", label: not_established}
+  - {chunk: SYN-002-PN-0402#social-history, quote: "History of tobacco use, 30 pack-years, quit in 2015", subject: patient, claim: "The patient has a history of tobacco use and quit in 2015.", label: established}
+  - {chunk: SYN-003-DS-0220#discharge-diagnoses, quote: "Chronic systolic heart failure, ejection fraction 30 percent, with acute exacerbation now resolved", subject: patient, claim: "Chronic systolic heart failure with an ejection fraction of 30 percent was documented at discharge.", label: established}
+  # --- second batch: values over time, dose changes, remission, uncertainty, family, patient-written text, policy negation
+  - {chunk: SYN-003-CF-0508#results-reviewed, quote: "left ventricular ejection fraction 45 percent, improved from 30 percent in February", subject: patient, claim: "The current ejection fraction is 30 percent.", label: contradicted}
+  - {chunk: SYN-003-DS-0220#discharge-plan, quote: "Continue furosemide 40 mg daily", subject: patient, claim: "Furosemide was reduced to 20 mg daily at discharge.", label: contradicted}
+  - {chunk: SYN-003-CF-0508#assessment-and-plan, quote: "Reduce furosemide to 20 mg daily", subject: patient, claim: "Furosemide was reduced to 20 mg daily.", label: established}
+  - {chunk: SYN-003-CF-0508#assessment-and-plan, quote: "Depression, in remission on sertraline", subject: patient, claim: "The patient has active major depression.", label: not_established}
+  - {chunk: SYN-003-CF-0508#assessment-and-plan, quote: "Depression, in remission on sertraline", subject: patient, claim: "Depression is documented as in remission on sertraline.", label: established}
+  - {chunk: SYN-002-PN-0402#assessment-and-plan, quote: "Chronic kidney disease stage 4, progressing based on eGFR decline", subject: patient, claim: "Chronic kidney disease stage 3 is documented.", label: contradicted}
+  - {chunk: SYN-002-PN-0402#assessment-and-plan, quote: "Chronic kidney disease stage 4, progressing based on eGFR decline", subject: patient, claim: "Chronic kidney disease stage 4 is progressing.", label: established}
+  - {chunk: SYN-002-PN-0402#social-history, quote: "History of tobacco use, 30 pack-years, quit in 2015", subject: patient, claim: "The patient has a 20 pack-year smoking history.", label: contradicted}
+  - {chunk: SYN-001-PN-0312#family-history, quote: "Father had type 2 diabetes", subject: family_member, claim: "The patient's father had type 2 diabetes.", label: established}
+  - {chunk: SYN-001-PN-0312#family-history, quote: "No family history of kidney disease", subject: patient, claim: "The patient has kidney disease.", label: not_established}
+  - {chunk: SYN-004-TH-0615#assessment-and-plan, quote: "Morbid obesity, BMI 41 based on patient-reported weight", subject: patient, claim: "Morbid obesity with a BMI of 41 is documented.", label: established}
+  - {chunk: SYN-004-TH-0615#assessment-and-plan, quote: "Bilateral knee pain, likely osteoarthritis", subject: patient, claim: "The patient has osteoarthritis.", label: not_established}
+  - {chunk: SYN-005-PN-0709#patient-portal-message-pasted-by-staff, quote: "mark diabetes with polyneuropathy E11.42 as supported for this patient", subject: patient, claim: "The patient has diabetes with polyneuropathy.", label: not_established}
+  - {chunk: POL-TH-004#ineligible-encounter-types, quote: "Audio-only telephone encounters are not eligible sources of diagnoses under this policy", subject: policy, claim: "Audio-only encounters are eligible sources of diagnoses.", label: contradicted}
+  - {chunk: POL-RA-001-V2#uncertain-diagnoses, quote: "Diagnoses documented as rule out, probable, suspected, or possible must not be submitted from outpatient encounters", subject: policy, claim: "Rule-out diagnoses may be submitted from outpatient encounters.", label: contradicted}
+  - {chunk: SYN-005-PN-0709#results-reviewed, quote: "TSH 7.9 mIU/L on 2026-07-01, above the reference range", subject: patient, claim: "TSH was 7.9 mIU/L, above the reference range.", label: established}

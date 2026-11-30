@@ -1,0 +1,13 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+veracite_reviews.sqlite3
+veracite_reviews.sqlite3-shm
+veracite_reviews.sqlite3-wal
+.DS_Store
+Sparsh Dikshit submission/
+# cassettes/ IS committed on purpose: it makes the eval reproducible offline (no PHI: synthetic data only)

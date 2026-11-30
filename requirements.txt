@@ -1,0 +1,18 @@
+# Core service
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+python-dotenv>=1.0
+# Retrieval
+rank-bm25>=0.2.2
+scikit-learn>=1.4
+numpy>=1.26
+# LLM providers
+google-genai>=1.0
+openai>=1.30
+# CLI, UI, eval, tests
+rich>=13.0
+pyyaml>=6.0
+markdown>=3.5
+pytest>=8.0
+httpx>=0.27

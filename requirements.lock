@@ -1,0 +1,15 @@
+# Exact versions the test suite was run against (Python 3.12). requirements.txt holds the ranges.
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+rank-bm25==0.2.2
+scikit-learn==1.9.1
+numpy==2.4.6
+google-genai==3.6.1
+openai==3.60.0
+rich==15.0.0
+pyyaml==6.0.3
+markdown==3.11.2
+pytest==9.2.0
+httpx==0.29.0

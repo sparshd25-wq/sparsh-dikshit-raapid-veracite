@@ -1,0 +1,38 @@
+{
+  "bm25": {
+    "heldout_hits": 7,
+    "heldout_n": 8,
+    "heldout_mrr": 0.875,
+    "probe_hits": 13,
+    "probe_recall@5": 0.929,
+    "probe_mrr": 0.786,
+    "case_doc_recall_no_anchor": 0.909,
+    "case_doc_recall_with_anchor": 1.0,
+    "n_probes": 14,
+    "n_cases": 11
+  },
+  "dense (LSA)": {
+    "heldout_hits": 7,
+    "heldout_n": 8,
+    "heldout_mrr": 0.875,
+    "probe_hits": 13,
+    "probe_recall@5": 0.929,
+    "probe_mrr": 0.752,
+    "case_doc_recall_no_anchor": 0.909,
+    "case_doc_recall_with_anchor": 1.0,
+    "n_probes": 14,
+    "n_cases": 11
+  },
+  "hybrid (BM25+LSA)": {
+    "heldout_hits": 7,
+    "heldout_n": 8,
+    "heldout_mrr": 0.875,
+    "probe_hits": 13,
+    "probe_recall@5": 0.929,
+    "probe_mrr": 0.798,
+    "case_doc_recall_no_anchor": 1.0,
+    "case_doc_recall_with_anchor": 1.0,
+    "n_probes": 14,
+    "n_cases": 11
+  }
+}

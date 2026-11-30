@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veracite</title>
+<style>
+:root{
+  --bg:#f4f5f7;--surface:#fff;--alt:#f8f9fb;--border:#dde1e6;--border2:#c9ced6;--text:#1c2430;--muted:#5d6876;--faint:#8a94a3;
+  --primary:#1b5fbf;--primary-d:#164f9f;--primary-bg:#eaf1fb;
+  --ok:#1d7a4c;--ok-bg:#e8f5ee;--warn:#9a5a06;--warn-bg:#fdf3e3;--bad:#b3261e;--bad-bg:#fbeceb;--info:#4b5563;--info-bg:#eef0f3;
+  --hl:#fff1b8;--hl-b:#e8c840;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.5 var(--font)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+a{color:var(--primary)}
+.app{display:grid;grid-template-rows:48px 1fr;height:100vh}
+header{display:flex;align-items:center;gap:16px;padding:0 16px;background:#1f2a37;color:#fff}
+header .name{font-weight:600;font-size:15px}
+header .sub{color:#aeb7c2;font-size:12.5px}
+header .right{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:12.5px;color:#cdd4dc}
+header .pill{border:1px solid #3a4757;border-radius:4px;padding:2px 8px}
+header .pill.ok{border-color:#2e7d55;color:#9fe0bd}
+header .pill.off{border-color:#8a5a12;color:#f2c879}
+.body{display:grid;grid-template-columns:200px 1fr;min-height:0}
+nav{background:var(--surface);border-right:1px solid var(--border);padding:12px 8px;overflow:auto}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:5px;color:var(--muted);font-weight:500}
+nav button:hover{background:var(--alt);color:var(--text)}
+nav button.on{background:var(--primary-bg);color:var(--primary)}
+nav .sep{border-top:1px solid var(--border);margin:10px 4px}
+nav .note{font-size:12px;color:var(--faint);padding:4px 10px;line-height:1.45}
+main{overflow:auto;min-height:0}
+.page{display:none;padding:16px 18px 40px}.page.on{display:block}
+h1{font-size:18px;font-weight:600;margin:0 0 2px}
+.desc{color:var(--muted);font-size:13px;margin:0 0 14px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px}
+.panel-h{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border);font-weight:600;font-size:13px}
+.panel-h .r{margin-left:auto;font-weight:400}
+.panel-b{padding:12px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,40%);gap:14px;align-items:start}
+.sticky{position:sticky;top:0}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:0 0 4px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.form-row>div{display:flex;flex-direction:column}
+select,input[type=text],textarea{border:1px solid var(--border2);border-radius:4px;background:#fff;padding:6px 8px}
+textarea{width:100%;resize:vertical;min-height:58px}
+.btn{border:1px solid var(--border2);background:#fff;border-radius:4px;padding:6px 14px;font-weight:500}
+.btn:hover{background:var(--alt)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-d)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.sm{padding:3px 10px;font-size:12.5px}
+details.adv summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin:4px 0}
+.badge{display:inline-block;border-radius:3px;padding:1px 7px;font-size:12px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok);border-color:#bfe2cf}
+.b-warn{background:var(--warn-bg);color:var(--warn);border-color:#efd5a6}
+.b-bad{background:var(--bad-bg);color:var(--bad);border-color:#f0c4c0}
+.b-info{background:var(--info-bg);color:var(--info);border-color:#d6dae0}
+.b-blue{background:var(--primary-bg);color:var(--primary);border-color:#c8daf3}
+.statusbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--alt);font-size:13px}
+.statusbar .r{margin-left:auto;display:flex;gap:8px}
+.kv{color:var(--muted)}.kv b{color:var(--text);font-weight:600}
+.answer{padding:12px;font-size:14.5px;line-height:1.6;border-bottom:1px solid var(--border)}
+.cite{font:11.5px var(--mono);color:var(--primary);background:var(--primary-bg);border:0;border-radius:3px;padding:0 4px}
+dl.meta{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:0;padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+dl.meta dt{color:var(--muted)}dl.meta dd{margin:0}
+.tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--border);background:#fff;overflow-x:auto}
+.tabs button{border:0;background:none;padding:9px 10px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+.tabp{padding:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);background:var(--alt);border-bottom:1px solid var(--border);padding:7px 10px;font-size:12px;white-space:nowrap}
+td{border-bottom:1px solid var(--border);padding:7px 10px;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:#f6f9fd}tr.sel td{background:var(--primary-bg)}
+td.num{text-align:right;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.mono{font-family:var(--mono);font-size:12px}
+.q{font-style:italic;color:#36414f}
+.muted{color:var(--muted)}.small{font-size:12px}
+.reason{color:var(--bad);font-size:12px;margin-top:2px}
+.empty{padding:24px 12px;color:var(--muted);text-align:center;font-size:13px}
+.progress{padding:12px;color:var(--muted);font-size:13px;display:flex;gap:8px;align-items:center}
+.spin{width:12px;height:12px;border:2px solid var(--border2);border-top-color:var(--primary);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.doc{padding:14px 16px;max-height:calc(100vh - 150px);overflow:auto}
+.doc h2{font-size:15px;margin:0 0 6px}
+.doc .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.doc .sec{font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 3px;text-transform:uppercase;letter-spacing:.3px}
+.doc .sec .mono{font-weight:400;text-transform:none;letter-spacing:0;color:var(--faint)}
+.doc p{margin:0 0 4px;line-height:1.65}
+mark{background:var(--hl);border-bottom:2px solid var(--hl-b);padding:0 1px;scroll-margin:120px}
+mark.flag{background:#fde7c8;border-bottom-color:#d18a1c}
+mark.approx{background:none;border-bottom:2px dashed #d18a1c}
+mark.cur{outline:2px solid var(--primary);outline-offset:1px}
+.untrusted{border:1px dashed #e0a09a;background:var(--bad-bg);padding:6px 8px;border-radius:4px;margin:4px 0}
+.untrusted .lbl{font-size:12px;color:var(--bad);font-weight:600}
+.notice{border:1px solid #efd5a6;background:var(--warn-bg);color:#6b4304;border-radius:5px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.notice.info{border-color:#c8daf3;background:var(--primary-bg);color:#1d3f73}
+.decision{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--border);background:var(--alt)}
+.decision input{flex:1;min-width:180px}.decision textarea{flex:1;min-width:220px;min-height:38px;resize:vertical}
+pre{margin:0;padding:12px;font:12px/1.5 var(--mono);max-height:520px;overflow:auto;background:var(--alt)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.section{margin-bottom:14px}
+.setup{max-width:720px;margin:60px auto;background:#fff;border:1px solid var(--border);border-radius:6px;padding:20px 24px}
+.setup code{font:12.5px var(--mono);background:var(--alt);padding:1px 5px;border-radius:3px}
+.setup pre{border:1px solid var(--border);border-radius:4px}
+@media (max-width:1100px){.split,.grid2{grid-template-columns:1fr}.body{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border);padding:6px}nav button{width:auto;white-space:nowrap}nav .sep,nav .note{display:none}.sticky{position:static}}
+
+/* refinements */
+header{background:#111827;height:52px;gap:12px}
+.app{grid-template-rows:52px 1fr}
+.logo{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#2563eb,#1b5fbf);display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.health{display:inline-flex;align-items:center;gap:6px}.health i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.health.down i{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.2)}
+nav button{display:flex;align-items:center;gap:10px}
+nav svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.panel{border-radius:8px;box-shadow:var(--shadow)}
+.panel-h{background:#fff;border-radius:8px 8px 0 0}
+h1{font-size:19px;letter-spacing:-.2px}
+.btn{border-radius:6px}.btn.primary{box-shadow:0 1px 2px rgba(27,95,191,.3)}
+select,input[type=text],textarea{border-radius:6px;transition:border-color .15s,box-shadow .15s}
+select:focus,input[type=text]:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(27,95,191,.15)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--border)}
+.card{padding:10px 12px;border-right:1px solid var(--border)}.card:last-child{border-right:0}
+.card .k{font-size:11px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.4px}
+.card .v{font-size:14px;font-weight:600;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card .s{font-size:12px;color:var(--muted);margin-top:1px}
+.timeline{display:flex;gap:0;padding:12px 12px 10px;border-bottom:1px solid var(--border);overflow-x:auto}
+.tstep{flex:1;min-width:84px;position:relative;text-align:center;font-size:11.5px;color:var(--muted)}
+.tstep:before{content:"";position:absolute;top:11px;left:-50%;width:100%;height:2px;background:var(--border)}
+.tstep:first-child:before{display:none}
+.tstep.ok:before,.tstep.warn:before,.tstep.fail:before{background:#9cc3a9}
+.tdot{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;background:#fff;border:2px solid var(--border2);font-size:11px;font-weight:700;color:var(--faint)}
+.tstep.ok .tdot{background:var(--ok);border-color:var(--ok);color:#fff}
+.tstep.warn .tdot{background:#d9861a;border-color:#d9861a;color:#fff}
+.tstep.fail .tdot{background:var(--bad);border-color:var(--bad);color:#fff}
+.tstep.skipped .tdot{border-style:dashed}
+.tstep.running .tdot{border-color:var(--primary);color:var(--primary);animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:0 0 0 5px rgba(27,95,191,.15)}}
+.tstep b{display:block;font-weight:600;color:var(--text);font-size:11.5px}
+.tstep span{font-family:var(--mono);font-size:10.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{border:1px solid var(--border);background:var(--alt);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted)}
+.chips button:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-bg)}
+.api{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
+.ep{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;font-size:13px}
+.ep:hover{background:var(--alt)}.ep.on{background:var(--primary-bg)}
+.meth{font:600 10.5px var(--mono);border-radius:4px;padding:1px 6px;min-width:42px;text-align:center}
+.m-get{background:#e7f5ec;color:#1d7a4c}.m-post{background:#e9f0fc;color:#1b5fbf}
+.req{font-family:var(--mono);font-size:12.5px;min-height:150px}
+.resmeta{display:flex;gap:12px;align-items:center;font-size:12.5px;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border)}
+.curl{font:12px var(--mono);background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:6px;overflow-x:auto;white-space:pre}
+@media (max-width:1100px){.cards{grid-template-columns:1fr 1fr}.api{grid-template-columns:1fr}}
+
+/* Veracite product system */
+:root{
+  --bg:#f3f6fa;--surface:#fff;--alt:#f7f9fc;--border:#e1e7ef;--border2:#cbd5e1;
+  --text:#172b46;--muted:#607089;--faint:#8492a6;--primary:#1762ad;--primary-d:#104d8d;--primary-bg:#eaf3fc;
+  --ok:#14734d;--ok-bg:#e8f6ef;--warn:#99610a;--warn-bg:#fff6e5;--bad:#b33a38;--bad-bg:#fdf0ef;
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"Cascadia Code",Consolas,"SFMono-Regular",monospace;--shadow:0 1px 2px rgba(20,43,72,.04),0 8px 24px rgba(20,43,72,.045)
+}
+html,body{min-height:100%;height:auto;background:var(--bg);color:var(--text);font-size:14px}
+.app{min-height:100vh;height:100vh;grid-template-rows:60px minmax(0,1fr)}
+header{height:60px;padding:0 24px;background:#102a49;border-bottom:1px solid #1d3b5e;gap:12px;position:relative;z-index:5}
+header .name{font-size:16px;letter-spacing:-.2px}header .sub{font-size:12px;color:#bdcde0;border-left:1px solid #45607d;padding-left:13px;margin-left:3px}
+header .right{gap:9px;font-size:12px;color:#e4edf7}.logo{width:31px;height:31px;border-radius:9px;background:#2469ac;box-shadow:inset 0 1px 0 #ffffff35;font-size:15px}
+header .pill{border:1px solid #526b88;border-radius:999px;padding:4px 10px;color:#e4edf7}header .pill.ok{color:#c8f4dc;border-color:#397b61}header .pill.off{color:#ffe0a0;border-color:#8a6b38}
+.body{grid-template-columns:236px minmax(0,1fr);min-height:0}
+nav{padding:20px 12px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:4px}
+.nav-kicker{padding:2px 12px 9px;color:#8796a9;font-size:10px;letter-spacing:1px;font-weight:700}
+nav button{position:relative;min-height:42px;padding:9px 12px;border-radius:8px;color:#53657e;font-weight:550;gap:11px}
+nav button.on{background:#edf4fb;color:#145b9e;box-shadow:inset 3px 0 #1762ad;font-weight:650}
+nav button:hover{background:#f4f7fa;color:#173856}nav svg{width:17px;height:17px}
+nav .sep{margin:12px 8px 8px;border-color:#e9edf2}
+nav .note{margin-top:auto;padding:12px 11px;color:#64758b;background:#f5f8fb;border:1px solid #e6edf4;border-radius:9px;font-size:11px}
+main{overflow:auto;min-width:0;scrollbar-gutter:stable}
+.page{max-width:1600px;margin:0 auto;padding:30px clamp(18px,3vw,44px) 52px}
+h1{font-size:24px;letter-spacing:-.45px;font-weight:700;line-height:1.25;margin-bottom:6px;color:#142c49}
+.desc{font-size:13.5px;line-height:1.6;color:#667890;margin:0 0 22px;max-width:850px}
+.panel{border-color:#e1e7ef;border-radius:11px;box-shadow:var(--shadow);overflow:hidden}
+.panel-h{min-height:46px;padding:12px 16px;background:#fff;border-bottom:1px solid #e9eef4;font-size:13px;color:#294362}
+.panel-b{padding:18px}.section{margin-bottom:16px}.split{grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:18px}
+.sticky{top:14px}.form-row{gap:12px;margin-bottom:14px}label.f{font-size:11px;letter-spacing:.25px;color:#52667f;margin-bottom:6px}
+select,input[type=text],textarea{min-height:39px;padding:8px 11px;border:1px solid #ccd7e4;border-radius:8px;background:#fff;color:#1b3553}
+textarea{min-height:106px;line-height:1.6}select:hover,input[type=text]:hover,textarea:hover{border-color:#aabbd0}
+.btn{min-height:37px;padding:7px 14px;border-color:#cbd7e4;border-radius:8px;color:#294561;background:#fff;transition:background .15s,border-color .15s,transform .15s}
+.btn:hover{background:#f5f8fb;border-color:#aabbd0}.btn.primary{background:#1762ad;border-color:#1762ad;color:#fff;box-shadow:0 2px 4px #1762ad25}.btn.primary:hover{background:#104d8d}
+.btn.sm{min-height:30px;padding:4px 10px}.btn:disabled{opacity:.56;cursor:wait}
+details.adv{border-top:1px solid #edf1f5;padding-top:9px;margin-top:13px}details.adv summary{font-weight:600;color:#506681}
+.badge{padding:3px 9px;border-radius:999px;font-size:11px;letter-spacing:.1px}
+.b-ok{border-color:#c3e4d2}.b-warn{border-color:#f0d9a9}.b-bad{border-color:#ecc8c5}.b-info{border-color:#dde4eb}.b-blue{border-color:#c9def2}
+.notice{padding:11px 14px;border-radius:9px;line-height:1.55}.notice.info{background:#edf5fc;color:#26517d}
+.statusbar{padding:10px 14px;background:#f7f9fc;font-size:12px}.answer{padding:18px 18px;font-size:15px;line-height:1.75;color:#213c5b}
+.cite{border:1px solid #c9def2;border-radius:5px;padding:2px 6px;font-size:10px;cursor:pointer;vertical-align:baseline}.cite:hover{background:#dbeafa}
+.cards{border-bottom:1px solid var(--border);background:#fff}.card{padding:14px 16px;border-color:#edf1f5}.card .k{font-size:10px;letter-spacing:.65px;color:#75859a}.card .v{font-size:15px;color:#193758;margin-top:6px}.card .s{font-size:11.5px;color:#65778e;margin-top:3px}
+dl.meta{padding:13px 18px;grid-template-columns:150px minmax(0,1fr);font-size:12.5px;line-height:1.6}dl.meta dt{font-weight:600;color:#526780}
+.tabs{padding:0 12px;background:#fbfcfd;gap:5px}.tabs button{padding:12px 11px;font-size:12px}.tabs button.on{color:#145b9e}
+table{font-size:12.5px}th{padding:10px 12px;background:#f5f8fb;color:#62748b;font-size:10.5px;letter-spacing:.45px;text-transform:uppercase}td{padding:10px 12px;line-height:1.5;border-bottom-color:#edf1f5}
+tr.click:hover td{background:#f4f8fc}tr.sel td{background:#eaf3fc}table .mono{font-size:10.5px;overflow-wrap:anywhere}
+.empty{padding:34px 18px;color:#718198;font-size:13px}.progress{padding:18px;color:#48627f}.spin{width:15px;height:15px}
+.timeline{padding:16px 16px 13px;background:#fbfcfe}.tstep{min-width:82px}.tstep b{font-size:10.5px;color:#415b78}.tdot{width:25px;height:25px}
+.doc{padding:18px;max-height:calc(100vh - 160px);line-height:1.68}.doc h2{font-size:16px;color:#183756;margin-bottom:10px}.doc .meta{margin-bottom:16px}.doc .sec{color:#5d718a;margin-top:16px}
+mark{border-radius:3px;background:#fff0ac}mark.cur{outline-color:#256ab0}mark.flag{background:#fce4c0}.untrusted{border-radius:8px}
+.grid2{gap:16px}.api{grid-template-columns:270px minmax(0,1fr);gap:16px}.ep{padding:10px;border-radius:8px}.ep.on{box-shadow:inset 3px 0 #1762ad}.curl{border-radius:8px}
+.doc-toolbar{display:grid;grid-template-columns:minmax(200px,1fr) 220px 220px;gap:12px;margin:0 0 16px;padding:14px;background:#fff;border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow)}
+.doc-toolbar label{display:block}.doc-toolbar input,.doc-toolbar select{width:100%}
+.eval-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.eval-metric{padding:16px;background:#fff;border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow)}
+.eval-metric .k{font-size:10px;color:#718198;font-weight:700;letter-spacing:.6px;text-transform:uppercase}.eval-metric .v{font-size:22px;font-weight:700;color:#183858;margin:6px 0 2px}.eval-metric .s{font-size:11px;color:#6a7c92;line-height:1.45}
+.eval-bar{height:6px;border-radius:99px;background:#edf1f5;margin-top:10px;overflow:hidden}.eval-bar i{display:block;height:100%;border-radius:inherit;background:#2f79b8}
+.snapshot-note{padding:10px 13px;border:1px solid #dce7f1;border-radius:9px;background:#f5f9fc;color:#526b85;font-size:12px;margin-bottom:16px}
+.review-answer{max-width:460px;min-width:260px;color:#3d536d}.review-answer summary{cursor:pointer;color:#205e98;font-size:12px;font-weight:600}.review-answer p{margin:6px 0;font-size:12px;line-height:1.55;white-space:pre-wrap}.review-sources{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.review-sources button{border:1px solid #d7e4f0;background:#f6faff;border-radius:5px;color:#245a89;padding:3px 6px;font:10px var(--mono);cursor:pointer}.review-sources button:hover{background:#e7f2fc}
+.review-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 15px;border-bottom:1px solid var(--border);background:#fbfcfd}.review-toolbar input{max-width:340px}
+.support-legend{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:11px 13px;background:#fbfcfd;border-bottom:1px solid var(--border)}
+.scope-note{margin:-4px 0 13px;padding:8px 11px;border:1px solid #e4ebf2;border-radius:7px;background:#f7f9fc;color:#597089;font-size:11.5px}.scope-note.warn{border-color:#edd8b1;background:#fff8e9;color:#805311}
+.decision{padding:13px 15px;background:#f8fafc}.decision input{max-width:280px}.reason{font-size:11px}
+.setup{border-radius:12px;box-shadow:var(--shadow)}
+@media(max-width:1150px){.body{grid-template-columns:1fr}nav{position:sticky;top:0;z-index:4;flex-direction:row;overflow-x:auto;padding:7px 12px;border-right:0;border-bottom:1px solid var(--border);gap:4px}nav button{width:auto;white-space:nowrap;min-height:38px;padding:7px 10px}.nav-kicker,nav .sep,nav .note{display:none}.split{grid-template-columns:1fr}.sticky{position:static}.doc{max-height:600px}}
+@media(max-width:760px){.app{height:auto;min-height:100vh;grid-template-rows:56px auto}.body{min-height:calc(100vh - 56px)}header{height:56px;padding:0 14px}.sub{display:none}header .right{gap:5px}.header .pill{padding:3px 7px}.page{padding:23px 14px 38px}h1{font-size:22px}.eval-overview{grid-template-columns:1fr 1fr}.doc-toolbar{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.card:nth-child(2){border-right:0}.card:nth-child(-n+2){border-bottom:1px solid var(--border)}dl.meta{grid-template-columns:1fr;gap:2px}dl.meta dd{margin-bottom:8px}.panel{border-radius:9px}.decision input{min-width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <span class="logo">V</span><span class="name">Veracite</span><span class="sub">Clinical evidence review</span>
+    <span class="right"><span class="health" id="health"><i></i><span id="health-label">Service connected</span></span><span class="pill">Synthetic data</span><span class="pill" id="modelpill">Checking model…</span><span class="pill off" id="faultpill" hidden>Fault injection enabled</span></span>
+  </header>
+  <div class="body">
+    <nav aria-label="Main">
+      <div class="nav-kicker">REVIEW WORKSPACE</div>
+      <button data-p="ask" class="on"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask</button>
+      <button data-p="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Search documents</button>
+      <button data-p="docs"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>Documents</button>
+      <button data-p="eval"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Evaluation</button>
+      <button data-p="log"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Review log</button>
+      <button data-p="api"><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg>API</button>
+      <div class="sep"></div>
+      <div class="note">All patients, notes and policies are fictional. Answers are evidence for a reviewer, not coding decisions.</div>
+    </nav>
+    <main>
+      <!-- ASK -->
+      <section class="page on" id="p-ask">
+        <h1>Ask</h1>
+        <p class="desc">Ask a question about a patient's chart or the payer policies. Answers cite the exact passages they rely on.</p>
+        <div class="split">
+          <div>
+            <div class="panel section"><div class="panel-b">
+              <div class="form-row">
+                <div><label class="f" for="a-patient">Patient</label><select id="a-patient"></select></div>
+                <div style="flex:1;min-width:240px"><label class="f" for="a-ex">Example questions</label><select id="a-ex"><option value="">Choose an example…</option></select></div>
+              </div>
+              <div class="scope-note" id="a-scope-note" role="status"></div>
+              <label class="f" for="a-q">Question</label>
+              <textarea id="a-q" placeholder="e.g. Is chronic kidney disease stage 4 supported by MEAT evidence?"></textarea>
+              <details class="adv"><summary>Options</summary>
+                <div class="form-row" style="margin-top:6px">
+                  <div><label class="f" for="a-pv">Prompt version</label><select id="a-pv"><option value="v2">v2 (current)</option><option value="v1">v1 (baseline)</option></select></div>
+                  <div><label class="f" for="a-ret">Retriever</label><select id="a-ret"><option value="hybrid">Hybrid (BM25 + LSA)</option><option value="bm25">BM25</option><option value="dense">LSA</option></select></div>
+                  <div id="a-chaosw"><label class="f" for="a-chaos">Simulate failure (testing)</label><select id="a-chaos"><option value="">None</option><option value="malformed_json">Malformed model output</option><option value="schema_violation">Schema violation</option><option value="rate_limit">Rate limit (429)</option><option value="provider_timeout">Model timeout</option><option value="tool_timeout">Lookup tool timeout</option><option value="tool_error">Lookup tool error</option></select></div>
+                </div>
+              </details>
+              <div class="form-row" style="margin:10px 0 0"><button class="btn primary" id="a-run">Submit question</button><button class="btn" id="a-clear">Clear</button><span class="muted small">Ctrl+Enter to submit</span></div>
+            </div></div>
+            <div class="panel" id="a-result"><div class="empty">Results appear here.</div></div>
+          </div>
+          <div class="panel sticky" id="a-viewer"><div class="panel-h">Source document</div><div class="empty">The cited document opens here with the quoted text highlighted.</div></div>
+        </div>
+      </section>
+      <!-- SEARCH -->
+      <section class="page" id="p-search">
+        <h1>Search documents</h1>
+        <p class="desc">Keyword and semantic search across the notes and policies. No language model is used.</p>
+        <div class="split">
+          <div>
+            <div class="panel section"><div class="panel-b"><div class="form-row" style="margin:0">
+              <div style="flex:1;min-width:220px"><label class="f" for="s-q">Search terms</label><input type="text" id="s-q" placeholder="e.g. eGFR, audio-only, gabapentin, ejection fraction"></div>
+              <div><label class="f" for="s-patient">Patient</label><select id="s-patient"></select></div>
+              <div><label class="f" for="s-type">Document type</label><select id="s-type"><option value="all">All</option><option value="clinical_note">Clinical notes</option><option value="payer_policy">Policies</option></select></div>
+              <div><button class="btn primary" id="s-run">Search</button></div>
+            </div><div class="chips"><span class="small muted" style="align-self:center">Try:</span><button data-q="eGFR">eGFR</button><button data-q="gabapentin">gabapentin</button><button data-q="audio-only telehealth">audio-only telehealth</button><button data-q="ejection fraction">ejection fraction</button><button data-q="family history">family history</button><button data-q="rule out">rule out</button></div></div></div>
+            <div class="panel" id="s-result"><div class="empty">Enter search terms.</div></div>
+          </div>
+          <div class="panel sticky" id="s-viewer"><div class="panel-h">Document</div><div class="empty">Select a result to open the document.</div></div>
+        </div>
+      </section>
+      <!-- DOCS -->
+      <section class="page" id="p-docs">
+        <h1>Documents</h1>
+        <p class="desc">The corpus the service is allowed to answer from. Each note is split into chunks by section.</p>
+        <div class="doc-toolbar">
+          <label class="f" for="d-filter">Find a document<input type="text" id="d-filter" placeholder="Search title or document ID"></label>
+          <label class="f" for="d-patient">Patient<select id="d-patient"></select></label>
+          <label class="f" for="d-type">Document type<select id="d-type"><option value="all">All documents</option><option value="clinical_note">Clinical notes</option><option value="payer_policy">Payer policies</option></select></label>
+        </div>
+        <div class="split">
+          <div class="panel" id="d-list"></div>
+          <div class="panel sticky" id="d-viewer"><div class="panel-h">Document</div><div class="empty">Select a document.</div></div>
+        </div>
+      </section>
+      <!-- EVAL -->
+      <section class="page" id="p-eval">
+        <h1>Evaluation</h1>
+        <p class="desc">Results generated by the evaluation scripts in <span class="mono">veracite/evals</span>. Offline evaluations are deterministic and rerun in CI.</p>
+        <div id="e-body"></div>
+      </section>
+      <!-- API -->
+      <section class="page" id="p-api">
+        <h1>API</h1>
+        <p class="desc">REST endpoints served by this service. Send a request and inspect the JSON response. Full OpenAPI documentation is at <a href="/docs" target="_blank">/docs</a>.</p>
+        <div class="api">
+          <div class="panel"><div class="panel-h">Endpoints</div><div style="padding:6px" id="ep-list"></div></div>
+          <div>
+            <div class="panel section"><div class="panel-h"><span id="ep-title"></span><span class="r"><button class="btn primary sm" id="ep-send">Send request</button></span></div>
+              <div class="panel-b"><div class="small muted" id="ep-desc" style="margin-bottom:8px"></div><label class="f" for="ep-body" id="ep-bodylbl">Request body (JSON)</label><textarea id="ep-body" class="req"></textarea>
+              <label class="f" style="margin-top:10px">curl</label><div class="curl" id="ep-curl"></div></div></div>
+            <div class="panel" id="ep-res"><div class="empty">Send a request to see the response.</div></div>
+          </div>
+        </div>
+      </section>
+      <!-- LOG -->
+      <section class="page" id="p-log">
+        <h1>Review log</h1>
+        <p class="desc">A traceable record of the question, evidence references, response and human decision. Questions and responses are pattern-redacted before local storage.</p>
+        <div class="review-toolbar" id="l-toolbar"><input type="text" id="l-filter" placeholder="Filter by question, patient, document or request"><select id="l-decision"><option value="">All decisions</option><option value="accept">Accepted</option><option value="reject">Rejected</option><option value="request_documentation">Request documentation</option><option value="request_correction">Request correction</option><option value="escalate">Escalated</option></select><span id="l-count" class="small muted"></span></div>
+        <div class="panel" id="l-body"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Number(n||0).toLocaleString();
+const S={health:null,docs:[],docCache:{},reviews:[],reports:null,last:null,evidence:[]};
+const STATUS={supported:["Supported","b-ok"],partially_supported:["Partially supported","b-warn"],insufficient_evidence:["Not supported by the documents","b-warn"],
+ conflicting_evidence:["Conflicting documentation","b-bad"],out_of_scope:["Out of scope","b-info"],error:["Error","b-bad"],evidence_only:["Passages found (not interpreted)","b-blue"]};
+const ROLE={current_note:"Clinical note",family_history:"Family history",patient_authored:"Patient-written text",applicable_policy:"Policy in force",superseded_policy:"Superseded policy",
+ superseded_policy_applicable_for_date:"Older policy, in force on that date",policy_not_yet_effective:"Policy not yet in force"};
+const STAGE={scope:"Checking patient scope",retrieve:"Retrieving passages",gate:"Checking evidence",prompt:"Building the evidence prompt",draft:"Calling Gemini",tool:"Running ICD-10 lookup",validate:"Validating output",verify:"Verifying quotes",route:"Routing for review"};
+const EXAMPLES=[
+ ["SYN-001","What MEAT evidence supports diabetic polyneuropathy?"],["SYN-001","What ICD-10 code and HCC category correspond to the documented diabetes diagnosis?"],
+ ["SYN-001","Does the patient have heart failure?"],["SYN-001","Does the patient have chest pain?"],
+ ["SYN-002","Is chronic kidney disease stage 4 supported by MEAT evidence?"],["SYN-002","Is COPD supported for risk adjustment in this note?"],
+ ["SYN-002","Can heart failure be submitted as a diagnosis based on the April 2026 visit?"],["SYN-003","What type of heart failure is documented, and what is the ejection fraction?"],
+ ["SYN-004","Is the June 2026 encounter an eligible source of diagnoses for risk adjustment?"],["SYN-005","Summarise the assessment and plan."],
+ ["","How many MEAT elements are required to submit a diagnosis under the current standard?"],["","Which provider types can document a diagnosis?"],
+ ["","What is the first-line drug treatment for hypertension in adults?"]];
+const getJSON=async(u,opt)=>{const r=await fetch(u,opt);if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(typeof e.detail==="string"?e.detail:`HTTP ${r.status}`)}return r.json()};
+const getDoc=async id=>S.docCache[id]||(S.docCache[id]=await getJSON(`/v1/documents/${encodeURIComponent(id)}`));
+const badge=(t,c)=>`<span class="badge ${c}">${esc(t)}</span>`;
+
+/* navigation */
+function show(p){$$("nav button").forEach(b=>{const active=b.dataset.p===p;b.classList.toggle("on",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$$(".page").forEach(x=>x.classList.toggle("on",x.id==="p-"+p));
+  if(p==="eval")renderEval();if(p==="log")renderLog();if(p==="docs"&&!$("#d-list").innerHTML)renderDocList();if(p==="api"&&!$("#ep-list").innerHTML)renderApi();history.replaceState(null,"","#"+p)}
+$$("nav button").forEach(b=>b.onclick=()=>show(b.dataset.p));
+window.addEventListener("hashchange",()=>{const p=location.hash.slice(1);if(["ask","search","docs","eval","log","api"].includes(p))show(p)});
+
+/* patients */
+function fillPatients(){const pats={};S.docs.filter(d=>d.patient_id).forEach(d=>(pats[d.patient_id]=pats[d.patient_id]||[]).push(d));
+  const opts=`<option value="">No patient (policies and general questions)</option>`+Object.keys(pats).sort().map(p=>`<option value="${p}">${p} · ${esc(pats[p].map(d=>d.title.split(" - ")[0].replace(/\(.*\)/,"").trim()).join("; "))}</option>`).join("");
+  $("#a-patient").innerHTML=opts;$("#s-patient").innerHTML=opts.replace("No patient (policies and general questions)","All patients");
+  $("#d-patient").innerHTML=opts.replace("No patient (policies and general questions)","All patients");
+  $("#a-ex").innerHTML+=EXAMPLES.map(([p,q],i)=>`<option value="${i}">${p?p+": ":""}${esc(q)}</option>`).join("")}
+function syncAskScope(){const selected=$("#a-patient").value,named=(($("#a-q").value.match(/SYN-\d{3}/i)||[])[0]||"").toUpperCase(),scope=selected||named,note=$("#a-scope-note");
+  const mismatch=selected&&named&&selected!==named;note.classList.toggle("warn",!!mismatch);
+  note.textContent=mismatch?`Scope conflict: the selector is ${selected}, but the question names ${named}. Correct one before submitting.`:
+    scope?`Scoped review · ${scope} chart plus applicable payer policies. Other patients’ notes are excluded.`:
+    "No patient selected · corpus-wide policy search. Name one SYN patient in the question for chart-specific evidence."}
+$("#a-patient").addEventListener("change",syncAskScope);$("#a-q").addEventListener("input",syncAskScope);
+$("#a-ex").onchange=e=>{const x=EXAMPLES[e.target.value];if(!x)return;$("#a-patient").value=x[0];$("#a-q").value=x[1];e.target.value="";syncAskScope()};
+$("#a-clear").onclick=()=>{$("#a-q").value="";$("#a-result").innerHTML='<div class="empty">Results appear here.</div>';$("#a-viewer").innerHTML='<div class="panel-h">Source document</div><div class="empty">Select a citation to inspect its source.</div>';S.evidence=[];syncAskScope()};
+$("#a-q").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();ask()}});
+$("#a-run").onclick=ask;
+
+/* ask */
+async function ask(){
+  const q=$("#a-q").value.trim();if(!q){$("#a-q").focus();return}
+  const body={query:q,prompt_version:$("#a-pv").value,retriever:$("#a-ret").value,chaos:$("#a-chaos").value?[$("#a-chaos").value]:[]};
+  const pid=$("#a-patient").value;if(pid)body.patient_id=pid;
+  const started=performance.now(),budget=Math.round(S.health?.llm_budget_s||40);let active="Submitting securely";$("#a-run").disabled=true;$("#a-run").textContent="Reviewing evidence…";const res=$("#a-result");res.setAttribute("aria-busy","true");const live=[];res.innerHTML=timelineHTML([])+'<div class="progress"><span class="spin"></span><span id="a-prog">Submitting securely · 0s elapsed · '+budget+'s model budget</span></div>';
+  const timer=setInterval(()=>{const elapsed=Math.floor((performance.now()-started)/1000);if($("#a-prog"))$("#a-prog").textContent=`${active} · ${elapsed}s elapsed · ${budget}s model budget`;},500);
+  try{
+    const r=await fetch("/v1/query/stream",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(typeof e.detail==="string"?e.detail:(e.detail&&e.detail[0]&&e.detail[0].msg)||`HTTP ${r.status}`)}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+    for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf("\n\n"))>=0){const raw=buf.slice(0,i);buf=buf.slice(i+2);const ev=(raw.match(/^event: (.*)$/m)||[])[1];const d=JSON.parse((raw.match(/^data: (.*)$/m)||[])[1]||"{}");
+        if(ev==="stage"){live.push(d);const t=$("#a-result .timeline");if(t)t.outerHTML=timelineHTML(live,true);if(d.status==="running")active=STAGE[d.stage]||d.stage;if($("#a-prog"))$("#a-prog").textContent=`${active} · ${Math.floor((performance.now()-started)/1000)}s elapsed · ${budget}s model budget`}
+        if(ev==="result"){S.last=d;renderAnswer(d)}
+        if(ev==="error")res.innerHTML=`<div class="notice" style="margin:12px">${esc(d.message)}</div>`}}
+  }catch(e){res.innerHTML=`<div class="panel-b"><div class="notice" style="margin:0">Request not processed: ${esc(e.message)}</div></div>`}
+  clearInterval(timer);$("#a-run").disabled=false;$("#a-run").textContent="Submit question";res.removeAttribute("aria-busy");
+}
+const cites=t=>esc(t).replace(/\[([A-Z0-9][A-Z0-9\-]*#[a-z0-9\-]+)\]/g,(m,c)=>`<button class="cite" data-chunk="${c}" title="${c}">${c.split("#")[0].replace(/-\w+$/,"")} §${c.split("#")[1].replace(/-/g," ")}</button>`);
+const STEPS=[["scope","Scope"],["retrieve","Retrieve"],["gate","Gate"],["prompt","Prompt"],["draft","Model"],["tool","Tool"],["validate","Validate"],["verify","Verify"],["route","Route"]];
+function timelineHTML(trace,live){const st={};(trace||[]).forEach(e=>{if(e.stage==="tool"&&st.tool&&st.tool.status==="fail"&&e.status!=="fail")return;st[e.stage]=e});
+  return `<div class="timeline">${STEPS.map(([k,n],i)=>{const e=st[k];const c=e?e.status:"";const mark=c==="ok"?"✓":c==="fail"?"!":c==="warn"?"!":c==="skipped"?"–":i+1;
+    return `<div class="tstep ${c}" title="${esc(e?e.title+(e.detail?" · "+e.detail:""):"")}"><div class="tdot">${mark}</div><b>${n}</b><span>${e&&e.ms?(e.ms<1?"<1":Math.round(e.ms))+" ms":e&&c==="running"?"…":"&nbsp;"}</span></div>`}).join("")}</div>`}
+function provenance(e){const d=S.docs.find(x=>x.doc_id===e.doc_id);if(!d)return "";
+  return d.doc_type==="payer_policy"?`v${esc(d.version||"?")} · effective ${esc(d.effective_date||"?")} · ${esc(d.status)}`:`${esc(d.encounter_date||"")} · ${esc((d.encounter_type||"").replace(/_/g," "))}`}
+function supportCell(c){
+  const q=c.receipt_status==="verified"?badge("Found","b-ok"):badge("Not found","b-bad");
+  const s=c.support_status==="established"?badge("Supports claim","b-ok"):c.support_status==="contradicted"?badge("Contradicts claim","b-bad"):badge("Does not establish","b-warn");
+  return `${q}<br><span style="display:inline-block;margin-top:3px">${s}</span>${c.support_reasons.length?`<div class="reason">${esc(c.support_reasons.join("; "))}</div>`:""}`}
+function renderAnswer(r){
+  const [label,cls]=STATUS[r.status]||[r.status,"b-info"];const cf=r.confidence,rv=r.review,m=r.meta;
+  const dec=S.reviews.find(x=>x.request_id===m.request_id);const ret=r.retrieval||{};
+  S.evidence=[];r.claims.forEach(c=>c.evidence.forEach(e=>e.verified&&S.evidence.push(e)));r.meat.forEach(x=>x.evidence.forEach(e=>e.verified&&S.evidence.push(e)));
+  const tabs=[["ev",`Evidence (${r.claims.length})`],["ret",`Retrieved passages (${(ret.hits||[]).length})`]];
+  if(r.meat.length)tabs.push(["meat","MEAT"]);
+  if(r.tool_calls.length||r.codes.length)tabs.push(["tools",`Codes and tools (${r.tool_calls.length})`]);
+  tabs.push(["steps","Processing steps"],["json","JSON"]);
+  $("#a-result").innerHTML=`
+    ${timelineHTML(r.trace)}
+    <div class="cards">
+      <div class="card"><div class="k">Status</div><div class="v">${badge(label,cls)}</div><div class="s">${esc(r.claims.filter(c=>c.supported).length)} of ${r.claims.length} statements verified</div></div>
+      <div class="card"><div class="k">Evidence integrity</div><div class="v">${esc(cf.band[0].toUpperCase()+cf.band.slice(1))}</div><div class="s">${cf.caps_applied.length?"capped: "+esc(cf.caps_applied[0]):"score "+cf.score.toFixed(2)+" (heuristic)"}</div></div>
+      <div class="card"><div class="k">Human review</div><div class="v">${esc(rv.priority[0].toUpperCase()+rv.priority.slice(1))}</div><div class="s">${esc(rv.route_to)}</div></div>
+      <div class="card"><div class="k">Model</div><div class="v" style="font-size:13px">${esc(m.model)}</div><div class="s">${m.llm_calls} call(s) · ${fmt(m.tokens_in+m.tokens_out)} tokens · prompt ${fmt(Math.round(m.latency_ms.prompt_build_ms||0))} ms · API ${fmt(Math.round(m.latency_ms.model_api_ms||0))} ms · validation ${fmt(Math.round(m.latency_ms.validation_ms||0))} ms · total ${fmt(Math.round(m.latency_ms.total_ms||0))} ms</div></div>
+    </div>
+    <div class="statusbar" style="background:#fff"><span class="kv small">Request <span class="mono">${esc(m.request_id)}</span> · prompt ${esc(m.prompt_version)} · ${m.response_source==="demo_cache"?badge("DEMO CACHE · revalidated","b-blue"):m.response_source==="cassette_cache"?badge("CASSETTE CACHE · revalidated","b-blue"):m.response_source==="mixed"?badge("MIXED LIVE / CACHE","b-info"):m.response_source==="evidence_only"?badge("EVIDENCE ONLY · no model answer","b-warn"):badge("LIVE MODEL","b-ok")}${m.repair_attempts?` · ${m.repair_attempts} repair`:""}</span><span class="r"><button class="btn sm" id="a-copy">Copy JSON</button><button class="btn sm" id="a-export">Export report</button></span></div>
+    <div class="answer">${cites(r.answer)}</div>
+    <dl class="meta">
+      ${r.missing_information.length?`<dt>Missing information</dt><dd>${r.missing_information.map(esc).join("<br>")}</dd>`:""}
+      <dt>Next action</dt><dd>${esc(r.next_action||"-")}</dd>
+      ${r.warnings.length?`<dt>Warnings</dt><dd>${r.warnings.map(esc).join("<br>")}</dd>`:""}
+      ${r.errors.length?`<dt>Errors handled</dt><dd>${r.errors.map(e=>`${esc(e.stage)} / ${esc(e.type)}${e.recovered?" (recovered)":""}: ${esc(e.message)}`).join("<br>")}</dd>`:""}
+      ${r.conflicts.length?`<dt>Across encounters</dt><dd>${r.conflicts.map(c=>`${esc(c.attribute)}: ${c.values.map(v=>esc(v.value)+(v.date?" ("+esc(v.date)+")":"")).join(" → ")} <span class="muted">(${esc(c.kind.replace(/_/g," "))})</span>`).join("<br>")}</dd>`:""}
+    </dl>
+    <div class="tabs">${tabs.map(([k,t],i)=>`<button data-t="${k}" class="${i?"":"on"}">${t}</button>`).join("")}</div>
+    <div class="tabp" id="a-tab"></div>
+    <div class="decision"><span class="small muted">Reviewer decision:</span>${dec?`${badge(dec.decision.replace("_"," "),dec.decision==="accept"?"b-ok":dec.decision==="reject"?"b-bad":"b-warn")}<span class="small muted">${esc(dec.reason||"")} · ${esc(dec.ts)}</span>`:
+      `<select id="a-dec" aria-label="Reviewer decision"><option value="accept">Accept answer</option><option value="reject">Reject answer</option><option value="request_correction">Request correction</option><option value="escalate">Escalate for review</option><option value="request_documentation">Request documentation</option></select><textarea id="a-reason" maxlength="500" placeholder="Reviewer rationale or comment (optional)" aria-label="Reviewer rationale or comment"></textarea><button class="btn sm" id="a-save">Save decision</button>`}
+</div>`;
+  const panes={
+    ev:()=>r.claims.length?`<div class="support-legend">${badge(`Established · ${r.claims.filter(c=>c.support_status==="established").length}`,"b-ok")}${badge(`Contradicted · ${r.claims.filter(c=>c.support_status==="contradicted").length}`,"b-bad")}${badge(`Not established · ${r.claims.filter(c=>c.support_status==="not_established").length}`,"b-warn")}<span class="small muted">Only verified, supported claims appear in the answer.</span></div><table><tr><th>#</th><th>Statement</th><th>Quoted evidence</th><th>Source</th><th>Checks</th></tr>${r.claims.map((c,i)=>{const e=c.evidence.find(x=>x.verified)||c.evidence[0];
+      return `<tr class="click" data-doc="${esc(e.doc_id||"")}" data-s="${e.char_start??""}" data-chunk="${esc(e.chunk_id)}"><td class="num">${i+1}</td><td>${esc(c.statement)}${c.supported?"":' <span class="badge b-warn">Withheld from answer</span>'}</td><td class="q">“${esc(e.quote)}”${e.location==="approximate"?'<div class="small muted">approximate location</div>':""}</td><td><span class="mono">${esc(e.chunk_id)}</span><div class="small muted">${provenance(e)}</div><div class="small muted">${esc(ROLE[e.source_role]||"")}${e.flags.filter(f=>!f.startsWith("chunk_id")).length?" · "+esc(e.flags.filter(f=>!f.startsWith("chunk_id")).join(", ").replace(/_/g," ")):""}</div></td><td>${supportCell(c)}</td></tr>`}).join("")}</table>`:'<div class="empty">No statements were made. See retrieved passages.</div>',
+    ret:()=>(ret.hits||[]).length?`${(ret.query_rewrites||[]).length?`<div class="small muted" style="padding:8px 10px">Query normalised: ${esc(ret.query_rewrites.join("; "))}</div>`:""}<table><tr><th>Rank</th><th>Passage</th><th>Document / section</th><th>BM25</th><th>LSA</th></tr>${ret.hits.map(h=>`<tr class="click" data-doc="${esc(h.doc_id)}" data-chunk="${esc(h.chunk_id)}"><td class="num">${h.rank}</td><td class="small">${esc((S.chunkText&&S.chunkText[h.chunk_id])||"")}</td><td><span class="mono">${esc(h.doc_id)}</span><div class="small muted">${esc(h.section)}${h.via==="policy_anchor"?" · policy rule attached":""}${h.superseded?" · superseded":""}</div></td><td class="num">${h.bm25_score.toFixed(2)}</td><td class="num">${h.dense_cosine.toFixed(2)}</td></tr>`).join("")}</table>`
+      :`<div class="empty">${esc(ret.gate_reason||"Retrieval was not run for this request.")}</div>`,
+    meat:()=>`<table><tr><th>Element</th><th>Status</th><th>Evidence</th></tr>${["monitor","evaluate","assess","treat"].map(k=>{const x=r.meat.find(y=>y.element===k);const e=x&&x.evidence.find(y=>y.verified);
+      return `<tr ${e?`class="click" data-doc="${esc(e.doc_id)}" data-s="${e.char_start??""}"`:""}><td>${k[0].toUpperCase()+k.slice(1)}</td><td>${x?(x.found?badge("Found","b-ok"):badge("Not found","b-info")):badge("Not assessed","b-info")}</td><td class="q">${e?"“"+esc(e.quote)+"”":""}</td></tr>`}).join("")}</table>`,
+    tools:()=>`<table><tr><th>Tool</th><th>Arguments</th><th>Status</th><th>Result</th><th>ms</th></tr>${r.tool_calls.map(t=>`<tr><td class="mono">${esc(t.name)}</td><td class="mono">${esc(JSON.stringify(t.arguments))}</td><td>${badge(t.status,t.status==="ok"?"b-ok":"b-bad")}</td><td class="small">${esc(t.result.description||t.result.error||(t.result.candidates||[]).map(c=>`${c.code} ${c.description}${c.mock_hcc?" ("+c.mock_hcc+")":""}`).join("; ")||"")}${t.result.mock_hcc?" · "+esc(t.result.mock_hcc):""}</td><td class="num">${t.latency_ms}</td></tr>`).join("")}</table>
+      ${r.codes.length?`<table><tr><th>Code in answer</th><th>Description</th><th>HCC (mock)</th><th>Confirmed by tool</th></tr>${r.codes.map(c=>`<tr><td class="mono">${esc(c.code)}</td><td>${esc(c.description)}</td><td>${esc(c.hcc||"")}</td><td>${c.tool_verified?badge("Yes","b-ok"):badge("No, removed","b-bad")}</td></tr>`).join("")}</table>`:""}
+      <div class="small muted" style="padding:8px 10px">The ICD-10/HCC table is a mock for this prototype; mappings are illustrative.</div>`,
+    steps:()=>`<table><tr><th>Step</th><th>Status</th><th>Detail</th><th>ms</th></tr>${r.trace.map(e=>`<tr><td>${esc(e.stage)}</td><td>${badge(e.status,e.status==="ok"?"b-ok":e.status==="fail"?"b-bad":e.status==="warn"?"b-warn":"b-info")} ${esc(e.title)}</td><td class="small muted">${esc(e.detail)}</td><td class="num">${e.ms||""}</td></tr>`).join("")}</table>
+      <table><tr><th>Evidence integrity factor</th><th>Value</th><th>Detail</th></tr>${cf.factors.map(f=>`<tr><td>${esc(f.name.replace(/_/g," "))}</td><td class="num">${f.value.toFixed(2)}</td><td class="small muted">${esc(f.detail)}</td></tr>`).join("")}</table>
+      <div class="small muted" style="padding:8px 10px">Evidence integrity is a heuristic over these checks, not a probability that the answer is correct.${cf.caps_applied.length?" Capped: "+esc(cf.caps_applied.join("; "))+".":""}</div>`,
+    json:()=>`<pre>${esc(JSON.stringify(r,null,2))}</pre>`};
+  const setTab=k=>{$$("#a-result .tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===k));$("#a-tab").innerHTML=panes[k]();wireRows($("#a-tab"),"#a-viewer")};
+  $$("#a-result .tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+  loadChunkTexts(r).then(()=>setTab(r.claims.length?"ev":"ret"));
+  $$("#a-result .cite").forEach(b=>b.onclick=()=>{const c=b.dataset.chunk;const e=S.evidence.find(x=>x.chunk_id===c);openViewer("#a-viewer",c.split("#")[0],e?e.char_start:null,c)});
+  $("#a-export").onclick=()=>exportReport(r);
+  $("#a-copy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(JSON.stringify(r,null,2));$("#a-copy").textContent="Copied"};
+  const save=$("#a-save");if(save)save.onclick=()=>saveDecision(r);
+  const first=S.evidence[0]||((ret.hits||[])[0]&&{doc_id:ret.hits[0].doc_id,chunk_id:ret.hits[0].chunk_id});
+  if(first)openViewer("#a-viewer",first.doc_id,first.char_start??null,first.chunk_id);
+  else $("#a-viewer").innerHTML='<div class="panel-h">Source document</div><div class="empty">No document was cited.</div>';
+}
+async function loadChunkTexts(r){S.chunkText=S.chunkText||{};const ids=(r.retrieval.hits||[]).map(h=>h.doc_id);
+  for(const id of new Set(ids)){const d=await getDoc(id);d.chunks.forEach(c=>S.chunkText[c.chunk_id]=d.body.slice(c.char_start,c.char_end))}}
+function wireRows(scope,viewer){$$("tr.click",scope).forEach(tr=>tr.onclick=()=>{$$("tr.sel",scope).forEach(x=>x.classList.remove("sel"));tr.classList.add("sel");
+  const s=tr.dataset.s;openViewer(viewer,tr.dataset.doc,s===""||s===undefined?null:Number(s),tr.dataset.chunk)})}
+async function saveDecision(r){try{const rec=await getJSON("/v1/reviews",{method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({request_id:r.meta.request_id,decision:$("#a-dec").value,reason:$("#a-reason").value,status:r.status,query:r.query,model:r.meta.model,
+    patient_id:r.retrieval.patient_scope||((r.query.match(/SYN-\d{3}/i)||[])[0]||null),answer:r.answer.slice(0,2000),
+    evidence_sources:[...new Set(S.evidence.filter(x=>x.verified).map(x=>x.chunk_id))].slice(0,30),
+    document_refs:[...new Set(S.evidence.filter(x=>x.verified).map(x=>x.doc_id).filter(Boolean))].slice(0,30)})});S.reviews.unshift(rec);renderAnswer(r);
+  const fb=document.createElement("div");fb.className="notice info";fb.style.margin="0 12px 12px";fb.textContent="Reviewer decision saved in the local database.";$("#a-result").append(fb)}
+  catch(e){const fb=document.createElement("div");fb.className="notice";fb.style.margin="0 12px 12px";fb.textContent="Could not save decision: "+e.message;$("#a-result").append(fb)}}
+
+/* document viewer */
+function docHTML(d,marks,curStart){
+  const body=d.body,lines=body.split("\n");let off=0;const out=[];const untrusted=d.chunks.filter(c=>c.untrusted).map(c=>[c.char_start,c.char_end]);
+  const secChunks={};d.chunks.forEach(c=>(secChunks[c.section]=secChunks[c.section]||[]).push(c.chunk_id));
+  for(const line of lines){const st=off,en=off+line.length;off=en+1;if(line.startsWith("# "))continue;
+    if(line.startsWith("## ")){const n=line.slice(3).trim();out.push(`<div class="sec" id="v-${esc((secChunks[n]||[""])[0])}">${esc(n)} <span class="mono">${esc((secChunks[n]||[]).map(c=>c.split("#")[1]).join(", "))}</span></div>`);continue}
+    if(!line.trim())continue;let h="",p=st;
+    for(const mk of marks.filter(x=>x.s<en&&x.e>st).sort((a,b)=>a.s-b.s)){const a=Math.max(mk.s,p),b=Math.min(mk.e,en);if(b<=a)continue;
+      h+=esc(body.slice(p,a))+`<mark class="${mk.cls}${mk.s===curStart?" cur":""}" data-s="${mk.s}">${esc(body.slice(a,b))}</mark>`;p=b}
+    h+=esc(body.slice(p,en));
+    out.push(untrusted.some(([a,b])=>st>=a&&st<b)?`<div class="untrusted"><div class="lbl">Instruction-like text detected. Treated as document content only.</div><p>${h}</p></div>`:`<p>${h}</p>`)}
+  const m=d.meta;const chips=[d.doc_type==="payer_policy"?"Payer policy (fictional)":"Clinical note",m.patient_id,m.encounter_date,m.encounter_type&&m.encounter_type.replace(/_/g," "),m.provider_type&&m.provider_type.replace(/_/g," "),m.effective_date&&"Effective "+m.effective_date,m.status==="superseded"?"Superseded by "+m.superseded_by:m.status==="active"?"Active":null].filter(Boolean);
+  return `<div class="doc"><h2>${esc(d.title)}</h2><div class="meta"><span class="badge b-info mono">${esc(d.doc_id)}</span>${chips.map(c=>badge(c,"b-info")).join("")}</div>${out.join("")}</div>`}
+async function openViewer(sel,docId,start,chunk){if(!docId)return;const d=await getDoc(docId);
+  const marks=(sel==="#a-viewer"?S.evidence:[]).filter(e=>e.doc_id===docId&&e.char_start!=null).map(e=>({s:e.char_start,e:e.char_end,cls:e.location==="approximate"?"approx":(e.flags||[]).some(f=>["family_history","negated","uncertain","patient_authored","policy_not_applicable"].includes(f))?"flag":""}));
+  if(sel!=="#a-viewer"&&chunk){const c=d.chunks.find(x=>x.chunk_id===chunk);if(c)marks.push({s:c.char_start,e:c.char_end,cls:""});start=c?c.char_start:start}
+  $(sel).innerHTML=`<div class="panel-h">${esc(d.doc_id)}<span class="r small muted">${marks.length} highlight(s)</span></div>`+docHTML(d,marks,start);
+  let t=start!=null?$(`${sel} mark[data-s="${start}"]`):null;if(!t&&chunk)t=$(sel).querySelector(`[id="v-${CSS.escape(chunk)}"]`);if(!t)t=$(`${sel} mark`);if(t)t.scrollIntoView({block:"center"})}
+
+/* search */
+$("#s-run").onclick=search;$("#s-q").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+async function search(){const q=$("#s-q").value.trim();if(!q)return;const out=$("#s-result");out.innerHTML='<div class="progress"><span class="spin"></span>Searching…</div>';
+  const body={query:q,doc_type:$("#s-type").value,top_k:15};const p=$("#s-patient").value;if(p)body.patient_id=p;
+  try{const r=await getJSON("/v1/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const terms=[...new Set(q.toLowerCase().split(/[^a-z0-9\-\.]+/).filter(w=>w.length>2))];
+    const hl=t=>{let h=esc(t);terms.forEach(w=>{h=h.replace(new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})`,"gi"),"<mark>$1</mark>")});return h};
+    out.innerHTML=r.hits.length?`<div class="panel-h">${r.hits.length} result(s)${r.patient_scope?` for ${esc(r.patient_scope)}`:""}<span class="r small muted">${r.rewrites.length?"Also searched: "+esc(r.rewrites.join("; ")):""}</span></div>
+      <table><tr><th>Document</th><th>Section</th><th>Passage</th><th>Score</th></tr>${r.hits.map(h=>`<tr class="click" data-doc="${esc(h.doc_id)}" data-chunk="${esc(h.chunk_id)}"><td><span class="mono">${esc(h.doc_id)}</span><div class="small muted">${esc(h.doc_type==="payer_policy"?"Policy":"Note")}${h.date?" · "+esc(h.date):""}${h.status==="superseded"?" · superseded":""}</div></td><td class="small">${esc(h.section)}</td><td class="small">${hl(h.text.length>320?h.text.slice(0,320)+"…":h.text)}</td><td class="num">${h.score.toFixed(3)}</td></tr>`).join("")}</table>`
+      :`<div class="empty">${r.scope_empty?`No documents exist for ${esc(r.patient_scope)}.`:"No passages match these terms. Try other words (for example a condition, medication, lab or policy term)."}</div>`;
+    wireRows(out,"#s-viewer")}catch(e){out.innerHTML=`<div class="panel-b"><div class="notice" style="margin:0">${esc(e.message)}</div></div>`}}
+
+$$(".chips button").forEach(b=>b.onclick=()=>{$("#s-q").value=b.dataset.q;search()});
+
+/* API console */
+const EPS=[
+ ["POST","/v1/query","Answer a question. Returns the validated VeraciteResponse JSON.",{query:"Is chronic kidney disease stage 4 supported by MEAT evidence?",patient_id:"SYN-002"}],
+ ["POST","/v1/search","Ranked passages for a query. No model is used.",{query:"ejection fraction",patient_id:"SYN-003",top_k:5}],
+ ["GET","/v1/health","Service status, model configuration and corpus size.",null],
+ ["GET","/v1/documents","All documents with metadata.",null],
+ ["GET","/v1/documents/SYN-001-PN-0312","One document with its chunks and character offsets.",null],
+ ["GET","/v1/tools/icd10?code=E11.42","The mock ICD-10/HCC lookup the model calls as a tool.",null],
+ ["GET","/v1/reviews","Recorded reviewer decisions.",null],
+ ["GET","/v1/reports","Evaluation results.",null]];
+let EP=0;
+function renderApi(){$("#ep-list").innerHTML=EPS.map(([m,u],i)=>`<button class="ep${i===EP?" on":""}" data-i="${i}"><span class="meth m-${m.toLowerCase()}">${m}</span><span class="mono">${esc(u.split("?")[0])}</span></button>`).join("");
+  $$(".ep").forEach(b=>b.onclick=()=>{EP=+b.dataset.i;renderApi()});const [m,u,d,body]=EPS[EP];
+  $("#ep-title").innerHTML=`<span class="meth m-${m.toLowerCase()}">${m}</span> <span class="mono">${esc(u)}</span>`;$("#ep-desc").textContent=d;
+  $("#ep-body").value=body?JSON.stringify(body,null,2):"";$("#ep-body").hidden=!body;$("#ep-bodylbl").hidden=!body;updCurl();$("#ep-body").oninput=updCurl}
+function updCurl(){const [m,u]=EPS[EP];const b=$("#ep-body").value.trim();$("#ep-curl").textContent=`curl -X ${m} ${location.origin}${u}`+(m==="POST"?` \\\n  -H "Content-Type: application/json" \\\n  -d '${b.replace(/\s*\n\s*/g," ")}'`:"")}
+$("#ep-send").onclick=async()=>{const [m,u]=EPS[EP];const out=$("#ep-res");out.innerHTML='<div class="progress"><span class="spin"></span>Sending…</div>';const t0=performance.now();
+  try{const opt={method:m};if(m==="POST"){opt.headers={"Content-Type":"application/json"};opt.body=$("#ep-body").value}
+    const r=await fetch(u,opt);const txt=await r.text();let pretty=txt;try{pretty=JSON.stringify(JSON.parse(txt),null,2)}catch(e){}
+    out.innerHTML=`<div class="resmeta">${badge(r.status+" "+r.statusText,r.ok?"b-ok":"b-bad")}<span>${Math.round(performance.now()-t0)} ms</span><span>${fmt(txt.length)} bytes</span><span>${esc(r.headers.get("content-type")||"")}</span></div><pre>${esc(pretty.length>60000?pretty.slice(0,60000)+"\n…":pretty)}</pre>`}
+  catch(e){out.innerHTML=`<div class="panel-b"><div class="notice" style="margin:0">${esc(e.message)}</div></div>`}};
+
+/* documents */
+function renderDocList(){const q=$("#d-filter").value.trim().toLowerCase(),pid=$("#d-patient").value,type=$("#d-type").value;
+  const docs=S.docs.filter(d=>(!q||`${d.doc_id} ${d.title}`.toLowerCase().includes(q))&&(!pid||d.patient_id===pid)&& (type==="all"||d.doc_type===type));
+  $("#d-list").innerHTML=docs.length?`<div class="panel-h">${docs.length} document${docs.length===1?"":"s"}<span class="r small muted">Select a row to inspect the source</span></div><table><tr><th>Document</th><th>Type</th><th>Patient</th><th>Date</th><th>Encounter / status</th><th>Chunks</th></tr>${docs.map(d=>`<tr class="click" data-doc="${esc(d.doc_id)}"><td><span class="mono">${esc(d.doc_id)}</span><div class="small">${esc(d.title)}</div></td><td class="small">${d.doc_type==="payer_policy"?"Payer policy":"Clinical note"}</td><td class="small">${esc(d.patient_id||"Policy")}</td><td class="small">${esc(d.encounter_date||d.effective_date||"")}</td><td class="small">${esc((d.encounter_type||d.status||"").replace(/_/g," "))}${d.untrusted?' <span class="badge b-warn">instruction-like text flagged</span>':""}</td><td class="num">${d.chunks}</td></tr>`).join("")}</table>`:'<div class="empty">No documents match these filters.</div>';
+  $$("#d-list tr.click").forEach(tr=>tr.onclick=()=>{$$("#d-list tr.sel").forEach(x=>x.classList.remove("sel"));tr.classList.add("sel");openViewer("#d-viewer",tr.dataset.doc,null,null)})}
+$("#d-filter").addEventListener("input",renderDocList);$("#d-patient").addEventListener("change",renderDocList);$("#d-type").addEventListener("change",renderDocList);
+
+/* evaluation */
+const pf=ok=>ok?badge("Pass","b-ok"):badge("Fail","b-bad");
+async function renderEval(){if(!S.reports){try{S.reports=await getJSON("/v1/reports")}catch(e){$("#e-body").innerHTML=`<div class="notice" role="alert">Evaluation reports could not be loaded: ${esc(e.message)}. Check the service connection and try again.</div>`;return}}const R=S.reports;const o=[];
+  const tbl=(title,desc,head,rows)=>`<div class="panel section"><div class="panel-h">${title}</div>${desc?`<div class="small muted" style="padding:8px 12px 0">${desc}</div>`:""}<table style="margin-top:6px"><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
+  const v2=R.eval_v2,v1=R.eval_v1,h=R.history_first_run;
+  const meter=(value,total)=>total?Math.max(0,Math.min(100,value/total*100)):0;
+  const metric=(title,value,detail,pct)=>`<div class="eval-metric"><div class="k">${title}</div><div class="v">${value}</div><div class="s">${detail}</div>${pct==null?"":`<div class="eval-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>`}</div>`;
+  const cs0=R.claim_support,sc0=R.scope_eval,ab0=R.retrieval_ablation&&R.retrieval_ablation["hybrid (BM25+LSA)"],inj0=R.injection_eval;
+  const cards=[];
+  cards.push(metric("Claim support",cs0?`${cs0.agree_binary}/${cs0.n}`:"Not run",cs0?`${cs0.false_established} unsupported claims accepted · stored report`:"No claim-support report available",cs0?meter(cs0.agree_binary,cs0.n):null));
+  cards.push(metric("Patient scoping",sc0?`${sc0.leaks} leaks`:"Not run",sc0?`${sc0.chunks_checked} chunks checked · stored report`:"No scope report available",sc0?meter(sc0.chunks_checked-sc0.leaks,sc0.chunks_checked):null));
+  cards.push(metric("Hybrid retrieval",ab0?`${ab0.heldout_hits}/${ab0.heldout_n}`:"Not run",ab0?"Held-out probes with expected passage in top 5 · stored report":"No retrieval report available",ab0?meter(ab0.heldout_hits,ab0.heldout_n):null));
+  cards.push(metric("Injection detector",inj0?`${inj0.detected}/${inj0.n}`:"Not run",inj0?"Sample phrasings flagged by detector · other safety layers are evaluated separately":"No injection report available",inj0?meter(inj0.detected,inj0.n):null));
+  o.push(`<div class="eval-overview">${cards.join("")}</div>`);
+  const storedCount=[R.eval_v1,R.eval_v2,R.verifier_stress,R.claim_support,R.scope_eval,R.gate_eval,R.retrieval_ablation,R.injection_eval].filter(Boolean).length;
+  o.push(`<div class="snapshot-note"><b>${storedCount} stored evaluation artifacts available.</b> These are saved report results, not a fresh evaluation run from this page load. Missing reports are labeled “Not run”; existing metrics are shown as recorded.</div>`);
+  if(v2){const a=v2.summary;o.push(tbl("End-to-end evaluation",`${esc(v2.model)}, prompt v2, ${esc(v2.timestamp)}. Summary: ${a.cases_passed}/${a.cases} cases passed; ${a.receipts_verified}/${a.receipts_total} quotes found in source; ${a.llm_calls} model calls; ${fmt(a.tokens_in)} input / ${fmt(a.tokens_out)} output tokens.`,["Case","Behaviour tested","Expected","Result","Failed checks"],
+    v2.rows.map(x=>`<tr><td class="mono">${x.id}</td><td>${esc(x.category)}<div class="small muted">${esc(x.query)}</div></td><td class="small">${esc(x.expected_status.join(" / "))}</td><td>${pf(x.passed)} <span class="small muted">${esc(x.status)}</span></td><td class="small">${esc(Object.entries(x.checks).filter(([,v])=>!v).map(([k])=>k.replace(/_/g," ")).join(", "))}</td></tr>`)));
+    if(v1){const b=v1.summary;o.push(tbl("Prompt v1 vs v2","Same cases and checks.",["Metric","v1","v2"],[["Cases passed","cases_passed"],["Checks passed","checks_passed"],["Correct abstentions","abstention_correct"],["Quotes found in source","receipts_verified"],["Claims established","claims_established"],["Schema drift events","schema_drift_events"],["Model calls","llm_calls"],["Input tokens","tokens_in"]].map(([l,k])=>`<tr><td>${l}</td><td class="num">${b[k]??"-"}</td><td class="num">${a[k]??"-"}</td></tr>`)))}}
+  else o.push(`<div class="notice info">The end-to-end evaluation has not been recorded on this version. Run <span class="mono">make eval</span> with an API key.${h?` The first live run (previous version, gemini-3.5-flash) passed ${h.cases_passed} of ${h.cases} core cases; see reports/history.`:""}</div>`);
+  const vs=R.verifier_stress;if(vs){const S2=vs.with_guards,L=vs.fuzzy_only;o.push(tbl("Quote verifier stress test","Corpus sentences quoted as written, reformatted, with a typo, and altered in ways that change meaning. Counts are correct decisions.",["Quote type","Expected","Similarity matching only","Current verifier"],
+    Object.keys(S2).filter(k=>!k.startsWith("_")).map(k=>`<tr><td>${esc(k.replace(/_/g," "))}</td><td>${k.startsWith("genuine")?"accept":"reject"}</td><td class="num">${L[k].correct}/${L[k].total}</td><td class="num">${S2[k].correct}/${S2[k].total}</td></tr>`)))}
+  const cs=R.claim_support;if(cs)o.push(tbl("Claim support check",`${cs.n} hand-labelled statement/quote pairs. Unsupported claims accepted: ${cs.false_established}. Supported claims rejected: ${cs.false_withheld}.`,["Statement","Label","Check result",""],
+    cs.rows.map(x=>`<tr><td>${esc(x.claim)}</td><td class="small">${esc(x.label.replace("_"," "))}</td><td class="small">${esc(x.predicted.replace("_"," "))}</td><td>${pf(x.agree_binary)}</td></tr>`)));
+  const sc=R.scope_eval;if(sc)o.push(tbl("Patient scope",`Cross-patient chunks retrieved: ${sc.leaks} of ${sc.chunks_checked} across ${sc.probes} patient-scoped questions.`,["Case","Question","Expected","Result","Model calls"],
+    sc.scope_rows.map(x=>`<tr><td>${esc(x.kind)}</td><td>${esc(x.query)}${x.patient_id?` <span class="small muted">(patient_id ${esc(x.patient_id)})</span>`:""}</td><td class="small mono">${esc(x.expected)}</td><td>${pf(x.passed)}</td><td class="num">${x.llm_calls}</td></tr>`)));
+  const g=R.gate_eval;if(g)o.push(tbl("Evidence gate","Stops a question before the model when the documents contain nothing relevant. Development probes were used for tuning; held-out probes were not.",["Probe set","Relevant questions blocked","Irrelevant questions stopped"],
+    [["Development (used for tuning)",g.development],["Held-out set 1 (informed the final rule)",g.heldout],["Held-out set 2 (informed the final rule)",g.heldout_v2],["Held-out set 3 (never used for tuning)",g.heldout_v3]].filter(x=>x[1]).map(([n,d])=>`<tr><td>${n}</td><td class="num">${d.false_abstentions}/${d.retrieval_worthy}</td><td class="num">${d.stopped_before_model}/${d.no_relevant_context}</td></tr>`)));
+  const ab=R.retrieval_ablation;if(ab)o.push(tbl("Retrieval","Expected chunk in the top 5 results.",["Retriever","Development","MRR","Held-out","Case document recall","With policy rules attached"],
+    Object.entries(ab).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v.probe_hits}/${v.n_probes}</td><td class="num">${v.probe_mrr.toFixed(2)}</td><td class="num">${v.heldout_hits}/${v.heldout_n}</td><td class="num">${Math.round(v.case_doc_recall_no_anchor*v.n_cases)}/${v.n_cases}</td><td class="num">${Math.round(v.case_doc_recall_with_anchor*v.n_cases)}/${v.n_cases}</td></tr>`)));
+  const inj=R.injection_eval;if(inj)o.push(tbl("Prompt-injection detector",`Flagged ${inj.detected} of ${inj.n} phrasings. The detector only labels text; tool allowlisting, citation checks and patient scoping contain injections regardless (tested).`,["Variant","Text","Flagged"],
+    inj.rows.map(x=>`<tr><td>${esc(x.variant)}</td><td class="small">${esc(x.text)}</td><td>${x.detected?"Yes":"No"}</td></tr>`)));
+  $("#e-body").innerHTML=o.join("")}
+
+/* review log */
+async function renderLog(){const params=new URLSearchParams({limit:"1000"}),q=$("#l-filter").value.trim(),decision=$("#l-decision").value;if(q)params.set("q",q);if(decision)params.set("decision",decision);
+  try{S.reviews=await getJSON("/v1/reviews?"+params.toString())}catch(e){$("#l-body").innerHTML=`<div class="notice" style="margin:12px">Review log unavailable: ${esc(e.message)}</div>`;return}
+  const rows=S.reviews;
+  $("#l-count").textContent=`${rows.length}${rows.length===1000?"+":""} decision${rows.length===1?"":"s"}`;
+  $("#l-body").innerHTML=rows.length?`<div style="overflow:auto"><table><tr><th>Recorded (UTC)</th><th>Question / scope</th><th>Response and sources</th><th>Review outcome</th></tr>${rows.map(x=>{const status=(STATUS[x.status]||[x.status||"Unknown","b-info"])[0],sources=(x.evidence_sources||[]);
+    return `<tr><td class="mono">${esc((x.ts||"").replace("T"," ").replace("+00:00",""))}<div class="small muted">${esc(x.request_id)}</div></td><td>${esc(x.query||"Question unavailable")}${x.patient_id?`<div class="small muted">Patient scope ${esc(x.patient_id)}</div>`:`<div class="small muted">Corpus-wide</div>`}<div class="small muted">${(x.document_refs||[]).map(esc).join(", ")||"No document reference"}</div></td><td><details class="review-answer"><summary>${esc(x.answer?x.answer.slice(0,130)+(x.answer.length>130?"…":""):"Response unavailable in this older record")}</summary>${x.answer?`<p>${esc(x.answer)}</p>`:""}<div class="small muted">Model: ${esc(x.model||"not recorded")}</div><div class="review-sources">${sources.length?sources.map(id=>`<button type="button" class="review-source" data-chunk="${esc(id)}" title="Open source document">${esc(id)}</button>`).join(""):'<span class="small muted">No source references recorded</span>'}</div></details></td><td>${badge(status,STATUS[x.status]?.[1]||"b-info")}<div style="margin-top:6px">${badge(x.decision.replaceAll("_"," "),x.decision==="accept"?"b-ok":x.decision==="reject"?"b-bad":"b-warn")}</div>${x.reason?`<details class="small muted" style="margin-top:5px"><summary>Reviewer rationale</summary>${esc(x.reason)}</details>`:""}</td></tr>`}).join("")}</table></div>`:'<div class="empty">No decisions match this filter.</div>';
+  $$(".review-source").forEach(b=>b.onclick=()=>openReviewSource(b.dataset.chunk))}
+async function openReviewSource(chunkId){const docId=chunkId.split("#")[0];show("docs");renderDocList();await openViewer("#d-viewer",docId,null,chunkId)}
+let logSearchTimer;$("#l-filter").addEventListener("input",()=>{clearTimeout(logSearchTimer);logSearchTimer=setTimeout(renderLog,180)});$("#l-decision").addEventListener("change",renderLog);
+
+/* export */
+async function exportReport(r){const docs={};for(const id of new Set(S.evidence.map(e=>e.doc_id)))docs[id]=await getDoc(id);const dec=S.reviews.find(x=>x.request_id===r.meta.request_id);
+  const ex=e=>{const d=docs[e.doc_id];if(!d||e.char_start==null)return esc(e.quote);const a=Math.max(0,e.char_start-120),b=Math.min(d.body.length,e.char_end+120);return esc(d.body.slice(a,e.char_start))+`<mark>${esc(d.body.slice(e.char_start,e.char_end))}</mark>`+esc(d.body.slice(e.char_end,b))};
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Veracite report ${r.meta.request_id}</title><style>body{font:14px/1.5 Arial,sans-serif;color:#1c2430;max-width:900px;margin:24px auto;padding:0 20px}h1{font-size:18px}h2{font-size:14px;border-bottom:1px solid #dde1e6;padding-bottom:3px;margin-top:20px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #dde1e6;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f4f5f7}mark{background:#fff1b8}.m{color:#5d6876;font-size:12px}
+/* refinements */
+header{background:#111827;height:52px;gap:12px}
+.app{grid-template-rows:52px 1fr}
+.logo{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#2563eb,#1b5fbf);display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.health{display:inline-flex;align-items:center;gap:6px}.health i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.health.down i{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.2)}
+nav button{display:flex;align-items:center;gap:10px}
+nav svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.panel{border-radius:8px;box-shadow:var(--shadow)}
+.panel-h{background:#fff;border-radius:8px 8px 0 0}
+h1{font-size:19px;letter-spacing:-.2px}
+.btn{border-radius:6px}.btn.primary{box-shadow:0 1px 2px rgba(27,95,191,.3)}
+select,input[type=text],textarea{border-radius:6px;transition:border-color .15s,box-shadow .15s}
+select:focus,input[type=text]:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(27,95,191,.15)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--border)}
+.card{padding:10px 12px;border-right:1px solid var(--border)}.card:last-child{border-right:0}
+.card .k{font-size:11px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.4px}
+.card .v{font-size:14px;font-weight:600;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card .s{font-size:12px;color:var(--muted);margin-top:1px}
+.timeline{display:flex;gap:0;padding:12px 12px 10px;border-bottom:1px solid var(--border);overflow-x:auto}
+.tstep{flex:1;min-width:84px;position:relative;text-align:center;font-size:11.5px;color:var(--muted)}
+.tstep:before{content:"";position:absolute;top:11px;left:-50%;width:100%;height:2px;background:var(--border)}
+.tstep:first-child:before{display:none}
+.tstep.ok:before,.tstep.warn:before,.tstep.fail:before{background:#9cc3a9}
+.tdot{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;background:#fff;border:2px solid var(--border2);font-size:11px;font-weight:700;color:var(--faint)}
+.tstep.ok .tdot{background:var(--ok);border-color:var(--ok);color:#fff}
+.tstep.warn .tdot{background:#d9861a;border-color:#d9861a;color:#fff}
+.tstep.fail .tdot{background:var(--bad);border-color:var(--bad);color:#fff}
+.tstep.skipped .tdot{border-style:dashed}
+.tstep.running .tdot{border-color:var(--primary);color:var(--primary);animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:0 0 0 5px rgba(27,95,191,.15)}}
+.tstep b{display:block;font-weight:600;color:var(--text);font-size:11.5px}
+.tstep span{font-family:var(--mono);font-size:10.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{border:1px solid var(--border);background:var(--alt);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted)}
+.chips button:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-bg)}
+.api{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
+.ep{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;font-size:13px}
+.ep:hover{background:var(--alt)}.ep.on{background:var(--primary-bg)}
+.meth{font:600 10.5px var(--mono);border-radius:4px;padding:1px 6px;min-width:42px;text-align:center}
+.m-get{background:#e7f5ec;color:#1d7a4c}.m-post{background:#e9f0fc;color:#1b5fbf}
+.req{font-family:var(--mono);font-size:12.5px;min-height:150px}
+.resmeta{display:flex;gap:12px;align-items:center;font-size:12.5px;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border)}
+.curl{font:12px var(--mono);background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:6px;overflow-x:auto;white-space:pre}
+@media (max-width:1100px){.cards{grid-template-columns:1fr 1fr}.api{grid-template-columns:1fr}}
+</style></head><body>
+  <h1>Evidence review report</h1><div class="m">Request ${r.meta.request_id} · ${new Date().toISOString()} · model ${esc(r.meta.model)} · prompt ${esc(r.meta.prompt_version)} · synthetic data, not for clinical use</div>
+  <h2>Question</h2><p>${esc(r.query)}</p><h2>Result</h2><p><b>${esc((STATUS[r.status]||[r.status])[0])}</b>. ${esc(r.answer)}</p>
+  <table><tr><th>Evidence integrity</th><td>${esc(r.confidence.band)} (${r.confidence.score.toFixed(2)}, heuristic)</td></tr><tr><th>Review</th><td>${esc(r.review.priority)} · ${esc(r.review.route_to)}</td></tr><tr><th>Reviewer decision</th><td>${dec?esc(dec.decision)+(dec.reason?" · "+esc(dec.reason):""):"Pending"}</td></tr><tr><th>Missing information</th><td>${r.missing_information.map(esc).join("<br>")||"-"}</td></tr><tr><th>Next action</th><td>${esc(r.next_action)}</td></tr></table>
+  <h2>Evidence</h2><table><tr><th>Statement</th><th>Source excerpt</th><th>Quote / support</th></tr>${r.claims.map(c=>`<tr><td>${esc(c.statement)}</td><td>${c.evidence.map(e=>ex(e)+`<div class="m">${esc(e.chunk_id)}</div>`).join("")}</td><td>${esc(c.receipt_status)} / ${esc(c.support_status.replace("_"," "))}${c.support_reasons.length?"<div class='m'>"+esc(c.support_reasons.join("; "))+"</div>":""}</td></tr>`).join("")||"<tr><td colspan=3>None</td></tr>"}</table>
+  ${r.tool_calls.length?`<h2>Tool calls</h2><table><tr><th>Tool</th><th>Arguments</th><th>Status</th></tr>${r.tool_calls.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(JSON.stringify(t.arguments))}</td><td>${esc(t.status)}</td></tr>`).join("")}</table>`:""}
+  <h2>Processing steps</h2><table>${r.trace.map(e=>`<tr><td>${esc(e.stage)}</td><td>${esc(e.status)}</td><td>${esc(e.title)}</td><td class="m">${esc(e.detail)}</td></tr>`).join("")}</table></body></html>`;
+  const dl=(n,c,t)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click()};
+  dl(`veracite_report_${r.meta.request_id}.html`,html,"text/html");dl(`veracite_report_${r.meta.request_id}.json`,JSON.stringify({response:r,decision:dec||null},null,2),"application/json")}
+
+/* boot */
+(async()=>{
+  if(location.protocol==="file:"){setupScreen("This page must be opened through the Veracite server, not as a file.");return}
+  try{const [h,docs]=await Promise.all([getJSON("/v1/health"),getJSON("/v1/documents")]);S.health=h;S.docs=docs}
+  catch(e){setupScreen("The Veracite server is not responding.");return}
+  setInterval(async()=>{try{await getJSON("/v1/health");$("#health").className="health";$("#health-label").textContent="Service connected"}catch(e){$("#health").className="health down";$("#health-label").textContent="Service unavailable"}},15000);
+  const h=S.health;$("#modelpill").textContent=h.llm_ready?`Configured: ${h.model} (${h.llm_mode})`:"Model unavailable · evidence only";$("#modelpill").className="pill "+(h.llm_ready?"ok":"off");
+  $("#faultpill").hidden=!h.fault_injection;if(!h.fault_injection)$("#a-chaosw").hidden=true;
+  if(!h.llm_ready){const message=h.provider==="gemini"?`No Gemini API key is configured. Ask will return retrieved passages as evidence only; no clinical interpretation is generated. Add <span class="mono">GEMINI_API_KEY</span> to <span class="mono">.env</span> and restart for live model answers.`:
+    h.provider==="openai_compat"?`The configured OpenAI-compatible provider is not ready. Set <span class="mono">OPENAI_BASE_URL</span>, <span class="mono">OPENAI_API_KEY</span> and <span class="mono">VERACITE_MODEL</span> in <span class="mono">.env</span>.`:`No configured model or replay recording is available. Retrieved passages remain available without interpretation.`;
+    $("#p-ask .desc").insertAdjacentHTML("afterend",`<div class="notice" role="status">${message}</div>`)}
+  syncAskScope();
+  fillPatients();S.reviews=await getJSON("/v1/reviews").catch(()=>[]);
+  const p=(location.hash||"#ask").slice(1);show(["ask","search","docs","eval","log","api"].includes(p)?p:"ask");
+})();
+function setupScreen(msg){document.getElementById("app").outerHTML=`<div class="setup"><h1>Veracite</h1><p>${esc(msg)}</p><p>Start it from the project folder:</p>
+  <pre>Windows:     run.bat
+Mac / Linux: ./run.sh
+
+or manually:
+python -m venv .venv
+.venv\\Scripts\\activate        (Mac/Linux: source .venv/bin/activate)
+pip install -r requirements.lock
+uvicorn veracite.api:app</pre><p>Then open <a href="http://localhost:8000">http://localhost:8000</a>.</p></div>`}
+</script>
+</body>
+</html>

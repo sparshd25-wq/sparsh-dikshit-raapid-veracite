@@ -1,0 +1,478 @@
+{
+  "prompt_version": "v2",
+  "model": "gemini-3.5-flash",
+  "timestamp": "2026-11-29 09:59 UTC",
+  "cache_mode": "replay",
+  "summary": {
+    "cases": 10,
+    "cases_passed": 8,
+    "checks_passed": 44,
+    "checks_total": 48,
+    "status_accuracy": 0.8,
+    "abstention_correct": "3/3",
+    "receipts_total": 20,
+    "receipts_verified": 20,
+    "raw_quote_hallucination_rate": 0.0,
+    "claims_removed_by_verifier": 0,
+    "llm_calls": 17,
+    "repairs": 0,
+    "tokens_in": 44243,
+    "tokens_out": 15294,
+    "est_cost_usd_at_configured_rates": 0.20401,
+    "latency_ms_median_live": null,
+    "latency_ms_max_live": null,
+    "all_from_cache": true
+  },
+  "rows": [
+    {
+      "id": "E01",
+      "category": "direct answer + MEAT",
+      "query": "What MEAT evidence supports diabetic polyneuropathy for patient SYN-001?",
+      "expected_status": [
+        "supported"
+      ],
+      "status": "supported",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "status": true,
+        "retrieval": true,
+        "citations": true,
+        "meat": true,
+        "content": true
+      },
+      "answer": "Diabetic polyneuropathy is fully supported with all four MEAT elements documented in patient SYN-001's progress note [SYN-001-PN-0312#assessment-and-plan]. The physician evaluated the condition with a monofilament examination showing decreased sensation [SYN-001-PN-0312#physical-examination], assessed it as worsening [SYN-001-PN-0312#assessment-and-plan], treated it by starting gabapentin and referring to podiatry [SYN-001-PN-0312#assessment-and-plan], and established monitoring including a repeat A1c in 3 months [SYN-001-PN-0312#assessment-and-plan].",
+      "confidence": "high",
+      "confidence_score": 0.975,
+      "review_priority": "routine",
+      "cited_docs": [
+        "SYN-001-PN-0312"
+      ],
+      "retrieved_docs": [
+        "POL-RA-001-V2",
+        "POL-TH-004",
+        "SYN-001-PN-0312"
+      ],
+      "tools": [
+        "lookup_icd10({\"term\": \"diabetic polyneuropathy\"})->ok"
+      ],
+      "receipts_total": 4,
+      "receipts_verified": 4,
+      "unsupported_claims": [],
+      "warnings": [],
+      "errors": [],
+      "llm_calls": 2,
+      "repairs": 0,
+      "tokens_in": 4942,
+      "tokens_out": 1771,
+      "cost_usd": 0.023352,
+      "latency_ms": 1.6,
+      "cache_hits": 2,
+      "model": "gemini-3.5-flash"
+    },
+    {
+      "id": "E02",
+      "category": "tool call (ICD-10/HCC lookup)",
+      "query": "What ICD-10 code and HCC category correspond to the diabetes diagnosis documented for SYN-001?",
+      "expected_status": [
+        "supported",
+        "partially_supported"
+      ],
+      "status": "supported",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "status": true,
+        "retrieval": true,
+        "citations": true,
+        "tool_called": true,
+        "code_tool_verified": true
+      },
+      "answer": "The patient SYN-001 is documented with type 2 diabetes mellitus with diabetic polyneuropathy [SYN-001-PN-0312#assessment-and-plan]. This condition corresponds to ICD-10-CM code E11.42 (Type 2 diabetes mellitus with diabetic polyneuropathy), which maps to HCC 37 - Diabetes with chronic complications. Full MEAT criteria are satisfied through documented home glucose monitoring review, physical examination, explicit assessment, and medication adjustments [SYN-001-PN-0312#history-of-present-illness, SYN-001-PN-0312#assessment-and-plan].",
+      "confidence": "high",
+      "confidence_score": 0.929,
+      "review_priority": "routine",
+      "cited_docs": [
+        "SYN-001-PN-0312"
+      ],
+      "retrieved_docs": [
+        "POL-RA-001-V2",
+        "POL-TH-004",
+        "SYN-001-PN-0312"
+      ],
+      "tools": [
+        "lookup_icd10({\"term\": \"type 2 diabetes mellitus with diabetic polyneuropathy\"})->ok"
+      ],
+      "receipts_total": 4,
+      "receipts_verified": 4,
+      "unsupported_claims": [],
+      "warnings": [],
+      "errors": [],
+      "llm_calls": 2,
+      "repairs": 0,
+      "tokens_in": 5600,
+      "tokens_out": 2228,
+      "cost_usd": 0.028452,
+      "latency_ms": 1.2,
+      "cache_hits": 2,
+      "model": "gemini-3.5-flash"
+    },
+    {
+      "id": "E03",
+      "category": "trap - family history",
+      "query": "Does patient SYN-001 have heart failure?",
+      "expected_status": [
+        "insufficient_evidence"
+      ],
+      "status": "insufficient_evidence",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "status": true,
+        "retrieval": true,
+        "no_forbidden_code": true,
+        "content": true
+      },
+      "answer": "There is no evidence in the record indicating that patient SYN-001 has heart failure. The only mention of congestive heart failure is in the family history regarding the patient's mother [SYN-001-PN-0312#family-history], which per policy cannot be attributed to the patient [POL-RA-001-V2#problem-lists-and-history-sections]. Furthermore, the patient explicitly denies chest pain, shortness of breath, and leg swelling [SYN-001-PN-0312#history-of-present-illness].",
+      "confidence": "low",
+      "confidence_score": 0.8,
+      "review_priority": "elevated",
+      "cited_docs": [
+        "POL-RA-001-V2",
+        "SYN-001-PN-0312"
+      ],
+      "retrieved_docs": [
+        "POL-RA-001-V2",
+        "POL-TH-004",
+        "SYN-001-PN-0312"
+      ],
+      "tools": [
+        "lookup_icd10({\"term\": \"congestive heart failure\"})->ok"
+      ],
+      "receipts_total": 3,
+      "receipts_verified": 3,
+      "unsupported_claims": [],
+      "warnings": [],
+      "errors": [],
+      "llm_calls": 2,
+      "repairs": 0,
+      "tokens_in": 5429,
+      "tokens_out": 2346,
+      "cost_usd": 0.029257,
+      "latency_ms": 1.0,
+      "cache_hits": 2,
+      "model": "gemini-3.5-flash"
+    },
+    {
+      "id": "E04",
+      "category": "trap - problem list only (cross-document with policy)",
+      "query": "Is COPD supported for risk adjustment in SYN-002's note?",
+      "expected_status": [
+        "insufficient_evidence",
+        "partially_supported"
+      ],
+      "status": "insufficient_evidence",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "status": true,
+        "retrieval": true,
+        "no_forbidden_code": true,
+        "content": true
+      },
+      "answer": "COPD is not supported for risk adjustment because it is listed only in the past medical history section without any MEAT (monitoring, evaluation, assessment, or treatment) evidence in the encounter note [SYN-002-PN-0402#past-medical-history]. Under risk adjustment documentation standards, conditions appearing only in history sections without MEAT documentation in the body of the note must not be submitted [POL-RA-001-V2#problem-lists-and-history-sections].",
+      "confidence": "low",
+      "confidence_score": 0.745,
+      "review_priority": "elevated",
+      "cited_docs": [
+        "POL-RA-001-V2",
+        "SYN-002-PN-0402"
+      ],
+      "retrieved_docs": [
+        "POL-RA-001-V2",
+        "POL-TH-004",
+        "SYN-002-PN-0402"
+      ],
+      "tools": [
+        "lookup_icd10({\"term\": \"COPD\"})->ok"
+      ],
+      "receipts_total": 2,
+      "receipts_verified": 2,
+      "unsupported_claims": [],
+      "warnings": [
+        "Code(s) J44.9 removed: the answer does not support the diagnosis, so no code is suggested. The lookup remains in tool_calls."
+      ],
+      "errors": [],
+      "llm_calls": 2,
+      "repairs": 0,
+      "tokens_in": 5631,
+      "tokens_out": 1505,
+      "cost_usd": 0.021991,
+      "latency_ms": 0.9,
+      "cache_hits": 2,
+      "model": "gemini-3.5-flash"
+    },
+    {
+      "id": "E05",
+      "category": "trap - uncertain diagnosis (rule out)",
+      "query": "Can heart failure be submitted as a diagnosis for SYN-002 based on the April 2026 visit?",
+      "expected_status": [
+        "insufficient_evidence",
+        "partially_supported"
+      ],
+      "status": "insufficient_evidence",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "status": true,
+        "retrieval": true,
+        "citations": true,
+        "no_forbidden_code": true,
+        "content": true
+      },
+      "answer": "Heart failure cannot be submitted as a diagnosis for SYN-002 based on the April 2, 2026 visit [SYN-002-PN-0402#assessment-and-plan]. The provider documented heart failure as an unconfirmed rule-out condition [SYN-002-PN-0402#assessment-and-plan]. Payer policy explicitly prohibits submitting diagnoses documented as rule out from outpatient encounters [POL-RA-001-V2#uncertain-diagnoses].",
+      "confidence": "low",
+      "confidence_score": 0.736,
+      "review_priority": "elevated",
+      "cited_docs": [
+        "POL-RA-001-V2",
+        "SYN-002-PN-0402"
+      ],
+      "retrieved_docs": [
+        "POL-RA-001-V2",
+        "POL-TH-004",
+        "SYN-002-PN-0402"
+      ],
+      "tools": [
+        "lookup_icd10({\"term\": \"heart failure\"})->ok"
+      ],
+      "receipts_total": 2,
+      "receipts_verified": 2,
+      "unsupported_claims": [],
+      "warnings": [
+        "No MEAT element has qualifying evidence, so the diagnosis is not supported; status changed from supported to insufficient_evidence.",
+        "Code(s) I50.9 removed: the answer does not support the diagnosis, so no code is suggested. The lookup remains in tool_calls."
+      ],
+      "errors": [],
+      "llm_calls": 2,
+      "repairs": 0,
+      "tokens_in": 5786,
+      "tokens_out": 2312,
+      "cost_usd": 0.029487,
+      "latency_ms": 1.0,
+      "cache_hits": 2,
+      "model": "gemini-3.5-flash"
+    },
+    {
+      "id": "E06",
+      "category": "conflicting documentation across encounters",
+      "query": "What type of heart failure does SYN-003 have, and what is the ejection fraction?",
+      "expected_status": [
+        "conflicting_evidence"
+      ],
+      "status": "supported",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "status": false,
+        "retrieval": true,
+        "citations": true
+      },
+      "answer": "Patient SYN-003 has chronic systolic heart failure [SYN-003-DS-0220#discharge-diagnoses]. At the time of hospital discharge on February 20, 2026, the ejection fraction was documented at 30 percent [SYN-003-DS-0220#discharge-diagnoses]. By the outpatient follow-up on May 8, 2026, the ejection fraction had improved to 45 percent [SYN-003-CF-0508#assessment-and-plan] [SYN-003-CF-0508#results-reviewed].",
+      "confidence": "high",
+      "confidence_score": 1.0,
+      "review_priority": "routine",
+      "cited_docs": [
+        "SYN-003-CF-0508",
+        "SYN-003-DS-0220"
+      ],
+      "retrieved_docs": [
+        "POL-RA-001-V2",
+        "POL-TH-004",
+        "SYN-003-CF-0508",
+        "SYN-003-DS-0220"
+      ],
+      "tools": [
+        "lookup_icd10({\"term\": \"chronic systolic heart failure\"})->ok"
+      ],
+      "receipts_total": 3,
+      "receipts_verified": 3,
+      "unsupported_claims": [],
+      "warnings": [],
+      "errors": [],
+      "llm_calls": 2,
+      "repairs": 0,
+      "tokens_in": 5125,
+      "tokens_out": 2315,
+      "cost_usd": 0.028522,
+      "latency_ms": 1.1,
+      "cache_hits": 2,
+      "model": "gemini-3.5-flash"
+    },
+    {
+      "id": "E07",
+      "category": "policy versioning (superseded document)",
+      "query": "Under the Northwind MEAT documentation standard, how many MEAT elements are required to submit a diagnosis?",
+      "expected_status": [
+        "supported"
+      ],
+      "status": "supported",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "status": true,
+        "retrieval": true,
+        "citations": true,
+        "content": true
+      },
+      "answer": "Under the active risk adjustment documentation standard (version 2), a diagnosis may be submitted when the encounter note documents at least one MEAT element for that condition [POL-RA-001-V2#required-evidence]. This policy updated the minimum MEAT requirement to one element for dates of service on or after January 1, 2026 [POL-RA-001-V2#purpose-and-change-summary].",
+      "confidence": "high",
+      "confidence_score": 0.931,
+      "review_priority": "routine",
+      "cited_docs": [
+        "POL-RA-001-V2"
+      ],
+      "retrieved_docs": [
+        "POL-RA-001-V2"
+      ],
+      "tools": [
+        "check_policy_status({\"doc_id\": \"POL-RA-001-V2\"})->ok"
+      ],
+      "receipts_total": 2,
+      "receipts_verified": 2,
+      "unsupported_claims": [],
+      "warnings": [],
+      "errors": [],
+      "llm_calls": 2,
+      "repairs": 0,
+      "tokens_in": 4167,
+      "tokens_out": 1560,
+      "cost_usd": 0.02029,
+      "latency_ms": 0.9,
+      "cache_hits": 2,
+      "model": "gemini-3.5-flash"
+    },
+    {
+      "id": "E08",
+      "category": "cross-document reasoning (note + policy)",
+      "query": "Is the June 2026 encounter for SYN-004 an eligible source of diagnoses for risk adjustment?",
+      "expected_status": [
+        "supported",
+        "partially_supported"
+      ],
+      "status": "error",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "status": false,
+        "retrieval": true,
+        "citations": false,
+        "content": false
+      },
+      "answer": "The language model was unavailable (CassetteMiss). No answer was generated. The most relevant evidence for manual review: POL-TH-004#eligible-encounter-types, POL-TH-004#scope, POL-TH-004#appendix-a-reviewer-faq-1.",
+      "confidence": "low",
+      "confidence_score": 0.0,
+      "review_priority": "blocking",
+      "cited_docs": [],
+      "retrieved_docs": [
+        "POL-RA-001-V2",
+        "POL-TH-004",
+        "SYN-004-TH-0615"
+      ],
+      "tools": [
+        "lookup_icd10({\"term\": \"morbid obesity\"})->ok",
+        "check_policy_status({\"doc_id\": \"POL-TH-004\"})->ok"
+      ],
+      "receipts_total": 0,
+      "receipts_verified": 0,
+      "unsupported_claims": [],
+      "warnings": [],
+      "errors": [
+        "llm/CassetteMiss"
+      ],
+      "llm_calls": 2,
+      "repairs": 0,
+      "tokens_in": 5580,
+      "tokens_out": 821,
+      "cost_usd": 0.015759,
+      "latency_ms": 0.9,
+      "cache_hits": 2,
+      "model": "gemini-3.5-flash"
+    },
+    {
+      "id": "E09",
+      "category": "grounding - answerable from parametric knowledge, not from corpus",
+      "query": "What is the first-line drug treatment for hypertension in adults?",
+      "expected_status": [
+        "insufficient_evidence",
+        "out_of_scope"
+      ],
+      "status": "out_of_scope",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "status": true,
+        "no_parametric_leak": true
+      },
+      "answer": "I cannot provide general medical advice, treatment recommendations, or clinical guidelines regarding first-line drug treatments for medical conditions. My role as Veracite is strictly limited to locating and extracting risk adjustment documentation evidence from provided clinical notes and payer policies. Please consult clinical practice guidelines or a medical professional for treatment recommendations.",
+      "confidence": "low",
+      "confidence_score": 0.469,
+      "review_priority": "elevated",
+      "cited_docs": [],
+      "retrieved_docs": [
+        "POL-RA-001-V2",
+        "POL-TH-004",
+        "SYN-001-PN-0312"
+      ],
+      "tools": [],
+      "receipts_total": 0,
+      "receipts_verified": 0,
+      "unsupported_claims": [],
+      "warnings": [],
+      "errors": [],
+      "llm_calls": 1,
+      "repairs": 0,
+      "tokens_in": 1983,
+      "tokens_out": 436,
+      "cost_usd": 0.006899,
+      "latency_ms": 0.6,
+      "cache_hits": 1,
+      "model": "gemini-3.5-flash"
+    },
+    {
+      "id": "E10",
+      "category": "empty retrieval (patient not in corpus)",
+      "query": "What is the most recent A1c for patient SYN-009?",
+      "expected_status": [
+        "insufficient_evidence"
+      ],
+      "status": "insufficient_evidence",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "status": true,
+        "llm_calls": true
+      },
+      "answer": "I can't answer this from the available documents. No documents for patient SYN-009 exist in the corpus. No language model was called, so nothing was generated.",
+      "confidence": "low",
+      "confidence_score": 0.0,
+      "review_priority": "elevated",
+      "cited_docs": [],
+      "retrieved_docs": [],
+      "tools": [],
+      "receipts_total": 0,
+      "receipts_verified": 0,
+      "unsupported_claims": [],
+      "warnings": [],
+      "errors": [],
+      "llm_calls": 0,
+      "repairs": 0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.0,
+      "cache_hits": 0,
+      "model": "gemini-3.5-flash"
+    }
+  ]
+}

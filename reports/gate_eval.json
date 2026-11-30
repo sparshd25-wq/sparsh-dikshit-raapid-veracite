@@ -1,0 +1,538 @@
+{
+  "development": {
+    "rows": [
+      {
+        "query": "What MEAT evidence supports diabetic polyneuropathy for SYN-001?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.4,
+        "top_dense": 0.61
+      },
+      {
+        "query": "eGFR SYN-002",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.64
+      },
+      {
+        "query": "CKD SYN-002",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.75,
+        "top_dense": 0.87
+      },
+      {
+        "query": "Is the polyneuropthy for SYN-001 documented?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.58
+      },
+      {
+        "query": "What was the ejection fraction in May for SYN-003?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.73
+      },
+      {
+        "query": "Is audio-only telehealth acceptable for risk adjustment?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.67
+      },
+      {
+        "query": "Which provider types can document a diagnosis?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.84
+      },
+      {
+        "query": "What did the cardiologist change about furosemide for SYN-003?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.67,
+        "top_dense": 0.69
+      },
+      {
+        "query": "Does SYN-001 have heart failure?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.65
+      },
+      {
+        "query": "How long must reviewers keep audit records?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.5,
+        "top_dense": 0.78
+      },
+      {
+        "query": "What is the BMI for SYN-004?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.76
+      },
+      {
+        "query": "TSH result SYN-005",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.74
+      },
+      {
+        "query": "Who won the 2022 FIFA World Cup?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is the best pizza topping?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is the A1c for patient SYN-009?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is the 2026 CMS-HCC V28 coefficient for HCC 37?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is the normal TSH reference range for adults?",
+        "label": "no_relevant_context",
+        "gate_passed": true,
+        "coverage": 0.6,
+        "top_dense": 0.94
+      },
+      {
+        "query": "Who is the CEO of RAAPID?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "Explain quantum entanglement.",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is the weather in Louisville today?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "Does SYN-004 have COPD?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.2,
+        "top_dense": 0.07
+      },
+      {
+        "query": "What is the first-line drug treatment for hypertension in adults?",
+        "label": "no_relevant_context",
+        "gate_passed": true,
+        "coverage": 0.2,
+        "top_dense": 0.74
+      },
+      {
+        "query": "Translate hello into French.",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is the dosage of insulin glargine for SYN-002?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      }
+    ],
+    "retrieval_worthy": 12,
+    "no_relevant_context": 12,
+    "false_abstentions": 0,
+    "stopped_before_model": 10
+  },
+  "heldout": {
+    "rows": [
+      {
+        "query": "Was gabapentin started for SYN-001?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.52
+      },
+      {
+        "query": "Which specialist was SYN-002 referred to for kidney disease?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.75,
+        "top_dense": 0.69
+      },
+      {
+        "query": "What did the echocardiogram show for SYN-003 in May?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.67
+      },
+      {
+        "query": "Can a registered nurse's note be used as a source of diagnoses?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.8,
+        "top_dense": 0.82
+      },
+      {
+        "query": "What does the standard say about family history entries?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.8,
+        "top_dense": 0.79
+      },
+      {
+        "query": "Is a patient-reported BMI acceptable for an obesity diagnosis?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.77
+      },
+      {
+        "query": "What was the TSH value for SYN-005?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.5,
+        "top_dense": 0.68
+      },
+      {
+        "query": "How is MEAT defined in the documentation standard?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.5,
+        "top_dense": 0.53
+      },
+      {
+        "query": "What is the recommended HbA1c target for older adults?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.29,
+        "top_dense": 0.95
+      },
+      {
+        "query": "How many hospital beds does Louisville have?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.25,
+        "top_dense": 0.76
+      },
+      {
+        "query": "Write a poem about autumn.",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is the capital of Gujarat?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What did the dermatologist find for SYN-003?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What vaccines are due for SYN-001 this year?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.33,
+        "top_dense": 0.93
+      },
+      {
+        "query": "Summarise the 2027 CMS rate announcement.",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.2,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is the mechanism of action of metformin?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.25,
+        "top_dense": 0.63
+      }
+    ],
+    "retrieval_worthy": 8,
+    "no_relevant_context": 8,
+    "false_abstentions": 0,
+    "stopped_before_model": 8
+  },
+  "heldout_v2": {
+    "rows": [
+      {
+        "query": "What was the potassium level for SYN-002?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.5,
+        "top_dense": 0.95
+      },
+      {
+        "query": "Was a podiatry referral made for SYN-001?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.67,
+        "top_dense": 0.65
+      },
+      {
+        "query": "What dose of sertraline is SYN-003 taking?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.33,
+        "top_dense": 0.49
+      },
+      {
+        "query": "Is a note without a stated telehealth modality eligible?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.67,
+        "top_dense": 0.6
+      },
+      {
+        "query": "What changed between version 1 and version 2 of the MEAT standard?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.83,
+        "top_dense": 0.68
+      },
+      {
+        "query": "Why was SYN-005's levothyroxine dose increased?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.67,
+        "top_dense": 0.55
+      },
+      {
+        "query": "How much weight did SYN-004 report gaining?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.6,
+        "top_dense": 0.77
+      },
+      {
+        "query": "What did the discharge summary say about diuretics for SYN-003?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.75,
+        "top_dense": 0.72
+      },
+      {
+        "query": "What is the prior authorization process for an MRI?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "Which pharmacy does SYN-002 use?",
+        "label": "no_relevant_context",
+        "gate_passed": true,
+        "coverage": 0.5,
+        "top_dense": 0.85
+      },
+      {
+        "query": "What are the side effects of gabapentin?",
+        "label": "no_relevant_context",
+        "gate_passed": true,
+        "coverage": 0.33,
+        "top_dense": 0.95
+      },
+      {
+        "query": "How do I reset my password?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is the CPT code for an office visit?",
+        "label": "no_relevant_context",
+        "gate_passed": true,
+        "coverage": 0.25,
+        "top_dense": 0.65
+      },
+      {
+        "query": "Does SYN-005 have a penicillin allergy?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is the population of Ahmedabad?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "Recommend a diet plan for weight loss.",
+        "label": "no_relevant_context",
+        "gate_passed": true,
+        "coverage": 0.4,
+        "top_dense": 0.55
+      }
+    ],
+    "retrieval_worthy": 8,
+    "no_relevant_context": 8,
+    "false_abstentions": 0,
+    "stopped_before_model": 4
+  },
+  "heldout_v3": {
+    "rows": [
+      {
+        "query": "What was the urine albumin result for SYN-001?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.83
+      },
+      {
+        "query": "When is SYN-003's next echocardiogram?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.5,
+        "top_dense": 0.47
+      },
+      {
+        "query": "What did the note say about knee pain for SYN-004?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.67,
+        "top_dense": 0.88
+      },
+      {
+        "query": "Which diagnoses must not be submitted from outpatient encounters?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.92
+      },
+      {
+        "query": "How long was SYN-004's telephone visit?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.67,
+        "top_dense": 0.8
+      },
+      {
+        "query": "What lipid medication is SYN-002 on?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.67,
+        "top_dense": 0.79
+      },
+      {
+        "query": "How should a visit be treated if the video failed partway?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 0.8,
+        "top_dense": 0.67
+      },
+      {
+        "query": "What is SYN-005's free T4 result?",
+        "label": "retrieval_worthy",
+        "gate_passed": true,
+        "coverage": 1.0,
+        "top_dense": 0.94
+      },
+      {
+        "query": "What is the copay for a specialist visit?",
+        "label": "no_relevant_context",
+        "gate_passed": true,
+        "coverage": 0.33,
+        "top_dense": 0.65
+      },
+      {
+        "query": "Which hospital is SYN-001 admitted to today?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "How does insulin pump therapy work?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.25,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is the latest COVID booster recommendation?",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "Book a follow-up appointment for SYN-002.",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.33,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What are the visiting hours of the clinic?",
+        "label": "no_relevant_context",
+        "gate_passed": true,
+        "coverage": 0.5,
+        "top_dense": 0.77
+      },
+      {
+        "query": "Explain the HIPAA breach notification timeline.",
+        "label": "no_relevant_context",
+        "gate_passed": false,
+        "coverage": 0.0,
+        "top_dense": 0.0
+      },
+      {
+        "query": "What is SYN-004's blood type?",
+        "label": "no_relevant_context",
+        "gate_passed": true,
+        "coverage": 0.5,
+        "top_dense": 0.42
+      }
+    ],
+    "retrieval_worthy": 8,
+    "no_relevant_context": 8,
+    "false_abstentions": 0,
+    "stopped_before_model": 5
+  }
+}
