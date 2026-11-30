@@ -7,38 +7,92 @@ Sparsh Dikshit, IIT Kanpur
 
 ![Ask page](docs/img/ask.png)
 
-| Search | API |
+| Answer with highlighted citations | Search documents |
 |---|---|
-| ![Search](docs/img/search.png) | ![API](docs/img/api.png) |
+| ![Ask result](docs/img/ask-result.png) | ![Search](docs/img/search.png) |
+
+| Documents | Review log | API |
+|---|---|---|
+| ![Documents](docs/img/documents.png) | ![Review log](docs/img/review-log.png) | ![API](docs/img/api.png) |
 
 Deliverables: [architecture note (2 pages)](docs/ARCHITECTURE_NOTE.pdf) · [walkthrough video](VIDEO_URL) ·
 [evaluation reports](reports/) · [design decisions](docs/DESIGN.md)
 
 ## Quick start
-Requires Python 3.11 or newer. On first setup, create the project environment and install the pinned dependencies once:
 
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.lock
+### 1. Prerequisites
+* **Python 3.11 or newer.** On Windows, install it from [python.org](https://www.python.org/downloads/) and tick
+  **"Add python.exe to PATH"** in the installer. Check with `py -3.11 --version` (Windows) or `python3 --version`.
+* **Git** (to clone the repository).
+* **A Gemini API key** (optional). Without one the app still runs and returns cited passages (see step 4).
+
+### 2. Get the code
+```bash
+git clone https://github.com/sparshd25-wq/sparsh-dikshit-raapid-veracite.git
+cd sparsh-dikshit-raapid-veracite
 ```
 
-After that, double-click `run.bat`; it checks the existing environment and starts the API and browser workspace. It does
-not reinstall dependencies on each start. If `.venv` is missing, the script prints the setup commands and exits.
+### 3. Create the virtual environment and install dependencies (once)
+Windows (PowerShell or Command Prompt):
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\python.exe -m pip install --upgrade pip
+.venv\Scripts\python.exe -m pip install -r requirements.lock
+```
+macOS / Linux:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.lock
+```
+`requirements.lock` pins exact versions; `requirements.txt` lists the direct dependencies. You only need to do this
+once. (`run.sh` does this step for you automatically if `.venv` is missing.)
 
-| | |
+### 4. Create your `.env` file
+Copy the template and put your key in it:
+```powershell
+copy .env.example .env        # Windows
+cp .env.example .env          # macOS / Linux
+```
+Then open `.env` and replace `your-gemini-api-key` with your key. `.env` is git-ignored; never commit it.
+`run.bat` never creates or overwrites `.env`. The full template is shown in [Configuration](#configuration) below.
+
+Optional: verify the key and see which model ids it can use:
+```bash
+python scripts/check_setup.py
+```
+
+### 5. Run
+| Platform | Command |
 |---|---|
-| Windows | double-click `run.bat` |
-| macOS / Linux | `./run.sh` |
+| Windows | double-click `run.bat`, or in PowerShell run `.\run.bat` (Command Prompt: `run.bat`) |
+| macOS / Linux | `./run.sh` (first time: `chmod +x run.sh`) |
 
-The server runs at http://localhost:8000. Manual equivalent:
+`run.bat` checks the existing environment (imports and `pip check`) and starts the server. It does not reinstall
+dependencies on each start; if `.venv` is missing it prints the setup commands from step 3 and exits.
+
+Open **http://localhost:8000** in your browser. Keep the terminal window open; press `Ctrl+C` to stop the server.
+
+Manual equivalent of the run scripts:
 ```bash
 source .venv/bin/activate                               # Windows: .venv\Scripts\activate
 python -m uvicorn veracite.api:app --host 127.0.0.1 --port 8000
 ```
+
 Without an API key the service still retrieves and returns the relevant passages with citations (status
-`evidence_only`, labelled as not interpreted). With a key, or with recorded responses in `cassettes/`, it returns full
-model answers. To enable live Gemini answers, set `GEMINI_API_KEY` in your local `.env`; `.env` is ignored by Git and is
-never created or overwritten by `run.bat`.
+`evidence_only`, labelled "Passages found (not interpreted)"). With a key, or with recorded responses in `cassettes/`, it
+returns full model answers.
+
+### Troubleshooting
+* **`py` is not recognised:** Python was not added to PATH. Reinstall with the PATH option ticked, or use the full path
+  to `python.exe`.
+* **`run.bat` says dependencies are missing:** rerun `.venv\Scripts\python.exe -m pip install -r requirements.lock`.
+* **PowerShell refuses to run `.venv\Scripts\activate`:** run
+  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or call `.venv\Scripts\python.exe` directly as above.
+* **Port 8000 already in use:** stop the other process, or start manually with `--port 8001`.
+* **Answers are evidence-only although a key is set:** check `.env` is in the project root, then run
+  `python scripts/check_setup.py`.
 
 ## Using the application
 * **Ask:** choose a patient (or none for policy questions), type a question or pick an example, submit. The result shows
@@ -167,9 +221,61 @@ python -m veracite ask "Is CKD stage 4 supported for SYN-002?" --json
 Interactive documentation at `/docs`. Response fields are defined in [veracite/schema.py](veracite/schema.py).
 
 ## Configuration
-Set in `.env` (see `.env.example`): `GEMINI_API_KEY`, `VERACITE_MODEL` (exact model id, default `gemini-3.5-flash-lite`),
-`VERACITE_THINKING_LEVEL`, `VERACITE_CACHE` (`demo`, `auto`, `replay`, `off`), `VERACITE_ENV` (`demo` enables failure
-simulation), `VERACITE_PROVIDER` (`gemini` or `openai_compat` for Groq/Ollama), and paid-tier prices for cost estimates.
+All settings live in `.env`. This is the full `.env.example` template from the repository:
+
+```ini
+# Copy to .env and add your key. Never commit .env (it is git-ignored).
+GEMINI_API_KEY=your-gemini-api-key
+
+# An exact model id, never a moving alias. `python scripts/check_setup.py` lists the ids your key can use.
+VERACITE_MODEL=gemini-3.5-flash-lite
+VERACITE_GEMINI_API_VERSION=v1beta
+VERACITE_THINKING_LEVEL=LOW
+VERACITE_LLM_CONNECT_TIMEOUT_S=5
+VERACITE_LLM_READ_TIMEOUT_S=20
+VERACITE_LLM_BUDGET_S=40
+VERACITE_LLM_MAX_RETRIES=1
+VERACITE_LLM_MAX_OUTPUT_TOKENS=1600
+VERACITE_LLM_MAX_CALLS=4
+VERACITE_MAX_TOOL_ROUNDS=1
+VERACITE_PROVIDER=gemini
+VERACITE_PROMPT_VERSION=v2
+
+# demo: ephemeral, process-local HMAC-keyed cache; successful responses are revalidated on replay
+# auto/record/replay: persistent cassettes for synthetic evaluation only   off: no caching
+VERACITE_CACHE=demo
+
+# demo enables the workspace's fault-injection menu. Any other value (default: production) disables it.
+VERACITE_ENV=demo
+
+# Optional: neural embeddings instead of the offline LSA vectors (needs the key above)
+VERACITE_DENSE=lsa
+
+# Optional fallback provider (Groq free tier, or a local Ollama)
+# VERACITE_PROVIDER=openai_compat
+# OPENAI_BASE_URL=https://api.groq.com/openai/v1
+# OPENAI_API_KEY=your-groq-key
+# VERACITE_MODEL=llama-3.3-70b-versatile
+
+# Paid-tier prices used for cost estimates (USD per 1M tokens). Set them from the provider's pricing page
+# on the day you run, and note the date; the free tier costs $0.
+VERACITE_PRICE_IN_PER_M=0.30
+VERACITE_PRICE_OUT_PER_M=2.50
+```
+
+| Variable | Meaning |
+|---|---|
+| `GEMINI_API_KEY` | your Gemini key; leave the placeholder to run in evidence-only mode |
+| `VERACITE_MODEL` | exact model id (default `gemini-3.5-flash-lite`) |
+| `VERACITE_GEMINI_API_VERSION`, `VERACITE_THINKING_LEVEL` | Gemini API version and thinking level |
+| `VERACITE_LLM_*`, `VERACITE_MAX_TOOL_ROUNDS` | timeouts, time budget, retries, output-token cap, call cap, tool rounds |
+| `VERACITE_PROVIDER` | `gemini`, or `openai_compat` for Groq / Ollama (uncomment the fallback block) |
+| `VERACITE_PROMPT_VERSION` | `v2` (current) or `v1` |
+| `VERACITE_CACHE` | `demo`, `auto`, `record`, `replay` or `off` |
+| `VERACITE_ENV` | `demo` enables failure simulation under **Ask → Options** |
+| `VERACITE_DENSE` | `lsa` (offline) or neural embeddings |
+| `VERACITE_PRICE_IN_PER_M`, `VERACITE_PRICE_OUT_PER_M` | paid-tier prices for cost estimates |
+| `VERACITE_REVIEW_DB_PATH` | optional; location of the review database (default `veracite_reviews.sqlite3`) |
 
 For a walkthrough, set `VERACITE_CACHE=demo` and restart. The first successful model request warms a process-local
 cache; repeat the exact same question, patient scope, prompt version and retrieval mode to use it. Cached model output
